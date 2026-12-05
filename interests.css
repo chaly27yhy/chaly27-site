@@ -1,0 +1,112 @@
+.interests {
+  padding-top: clamp(2.75rem, 6vw, 5.25rem);
+}
+.interests-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+  gap: clamp(1.75rem, 4vw, 3.5rem);
+}
+.interests h3 {
+  margin: 0;
+  font: 700 clamp(1.25rem, 2vw, 1.55rem)/1.4 var(--cjk-serif);
+}
+.interests-intro {
+  margin: .4rem 0 1rem;
+  font-size: .94rem;
+  line-height: 1.7;
+  color: var(--muted);
+}
+.interests ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.interests-games, .interests-posters {
+  display: grid;
+  gap: clamp(.6rem, 1vw, .9rem);
+}
+.interests ul.interests-games {grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); margin-top: 1rem}
+.interests-posters {grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 1.35rem}
+.anime-more {
+  width: 100%;
+  margin-top: 1.25rem;
+  min-height: 2.75rem;
+  padding: .55rem .9rem;
+  border: 1px solid var(--rule);
+  border-radius: .65rem;
+  background: #f8eff1;
+  color: var(--story-wine);
+  font-size: .88rem;
+  font-weight: 600;
+  overflow-anchor: none;
+}
+.anime-more:is(:hover, :focus-visible) {background: #f4e5e9; border-color: #c695a5}
+.anime-more::after {
+  content: "";
+  display: inline-block;
+  width: .4rem;
+  height: .4rem;
+  margin: 0 .1rem .14rem .65rem;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+.anime-more[aria-expanded="true"]::after {transform: rotate(225deg); vertical-align: -.15rem}
+.interests-games a, .interests-posters a {display: block; height: 100%; border-radius: .65rem}
+.interests-games a {
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  background: #fffdfb;
+}
+.interests-games img, .interests-posters img {
+  width: 100%;
+  height: auto;
+  background: #eee6eb;
+}
+.interests-posters img {
+  border: 1px solid var(--rule);
+  border-radius: .5rem;
+  box-shadow: 0 3px 8px #412b3b18;
+}
+.interests-games span, .interests-posters span {
+  display: block;
+  font-size: .95rem;
+  font-weight: 650;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.interests-games span {padding: .55rem .65rem .65rem}
+.interests-posters span {margin-top: .5rem}
+.interests-posters small {
+  color: var(--muted);
+  font-size: .8rem;
+}
+.interests h4 {
+  margin: 1.5rem 0 .4rem;
+  font-size: .94rem;
+}
+.interests-clips li {border-top: 1px solid var(--rule)}
+.interests-clips a {
+  display: grid;
+  grid-template-columns: 4.2rem minmax(0, 1fr) 1rem;
+  align-items: center;
+  gap: .4rem;
+  min-height: 2.75rem;
+  padding: .46rem .25rem;
+  font-size: .91rem;
+}
+.interests-clips span {color: var(--story-wine); font-size: .82rem}
+.interests-clips .icon {width: .85rem; justify-self: end; color: var(--rose)}
+.interests a:is(:hover, :focus-visible) {color: var(--story-wine); text-decoration: underline; text-underline-offset: .2em}
+.interests-games a:is(:hover, :focus-visible) {border-color: #c695a5}
+.interests-posters a:is(:hover, :focus-visible) img {border-color: #c695a5}
+@media (max-width: 58rem) {
+  .interests-columns {grid-template-columns: 1fr; gap: 2rem}
+}
+@media (max-width: 40rem) {
+  .interests ul.interests-games {grid-template-columns: repeat(2, minmax(0, 1fr))}
+  .interests-posters {grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.15rem .85rem}
+}
+@media (max-width: 22rem) {
+  .interests-posters {grid-template-columns: repeat(2, minmax(0, 1fr))}
+}

@@ -1,0 +1,61 @@
+.tv-exhibit { padding-top: clamp(1.8rem, 3.2vw, 3rem); }
+.tv-display {
+  display: grid;
+  grid-template-columns: minmax(10rem, 16rem) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1.2rem, 3.5vw, 3.75rem);
+  padding: .65rem;
+  border: 1px solid var(--rule);
+  border-radius: .85rem;
+  background: linear-gradient(115deg, #f5e8eb, #fff9f5 65%);
+}
+.tv-print {
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  width: 100%;
+  padding: clamp(.7rem, 1.7vw, 1.3rem);
+  border: 0;
+  border-radius: .55rem;
+  background: radial-gradient(ellipse at 48% 55%, #584958, #302d39 83%);
+  cursor: zoom-in;
+}
+.tv-print img, .tv-dialog img { width: 100%; height: auto; }
+.tv-print img { max-width: 10.75rem; border-radius: .2rem; box-shadow: 0 .2rem .7rem #1b16294d; }
+.tv-caption { padding: .65rem clamp(.65rem, 2vw, 1.8rem) .65rem 0; }
+.tv-zoom {
+  position: absolute;
+  bottom: .6rem;
+  right: .6rem;
+  display: grid;
+  place-items: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  color: #fff;
+  background: #322d3ce8;
+  border: 1px solid #ffffffb0;
+  border-radius: 50%;
+}
+.tv-caption h2 { margin: .15rem 0 .3rem; font: 700 clamp(1.35rem, 2.15vw, 2rem)/1.45 var(--cjk-serif); }
+.tv-caption p { margin: 0; color: var(--muted); }
+.tv-caption .tv-medium { color: var(--rose); font-size: .83rem; font-weight: 650; }
+.tv-caption a { display: inline-flex; align-items: center; min-height: 2.75rem; margin-top: .35rem; color: #83435c; font-size: .91rem; text-decoration: underline; text-decoration-color: #c8a0af; text-underline-offset: .24em; }
+.tv-caption a:hover { text-decoration-color: currentColor; }
+.tv-print:is(:hover, :focus-visible) .tv-zoom { background: #fff9fb; color: #492d3a; }
+.tv-dialog { width: min(35rem, calc(100vw - 2rem)); }
+.tv-dialog img { max-width: 486px; max-height: 64dvh; object-fit: contain; margin-inline: auto; }
+.tv-dialog p { margin: .7rem 0 0; text-align: center; color: var(--muted); font-size: .88rem; }
+@media (max-width: 600px) {
+  .tv-display { grid-template-columns: minmax(6.8rem, 34%) minmax(0, 1fr); gap: .9rem; padding: .5rem; }
+  .tv-caption { padding-block: .45rem; }
+  .tv-caption p { font-size: .9rem; }
+  .tv-print { padding: .45rem; }
+  .tv-zoom { height: 1.4rem; width: 1.4rem; right: .35rem; bottom: .35rem; }
+}
+@media (max-width: 360px) {
+  .tv-display { grid-template-columns: 1fr; gap: .35rem; }
+  .tv-print img { max-width: 8.5rem; }
+  .tv-caption { padding: .6rem .7rem; }
+}
+

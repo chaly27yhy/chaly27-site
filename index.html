@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="zh-CN" prefix="og: https://ogp.me/ns#">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fbf8f6">
+  <meta name="description" content="我是茶理（chaly27），这里收着我以前在 B 站发的 CS 视频、Steam 截图和追番片单，还有我给《异环》做的离线知识助手演示">
+  <title>茶理的小站 · chaly27</title>
+  <link rel="canonical" href="https://chaly27yhy.github.io/chaly27-site/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:site_name" content="茶理的小站">
+  <meta property="og:title" content="茶理的小站">
+  <meta property="og:description" content="我是茶理（chaly27），这里收着我以前在 B 站发的 CS 视频、Steam 截图和追番片单，还有我给《异环》做的离线知识助手演示">
+  <meta property="og:url" content="https://chaly27yhy.github.io/chaly27-site/">
+  <meta property="og:image" content="https://chaly27yhy.github.io/chaly27-site/assets/web/share-garden.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="花枝下，白发猫耳的茶理伸手接住一片花瓣">
+  <link rel="icon" href="assets/web/avatar.webp" type="image/webp">
+  <link rel="preload" as="image" imagesrcset="assets/web/garden-800.webp 800w, assets/web/garden-1200.webp 1200w, assets/web/garden.webp 1672w" imagesizes="(max-width: 580px) calc(100vw - 16px), min(1560px, 96vw)">
+  <link rel="stylesheet" href="site.css">
+  <link rel="stylesheet" href="showcase.css">
+  <link rel="stylesheet" href="stories.css">
+  <link rel="stylesheet" href="tv.css">
+  <link rel="stylesheet" href="interests.css">
+  <link rel="stylesheet" href="contact.css">
+  <script src="site.js" defer></script>
+  <script src="contact.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main-content">跳到主要内容</a>
+<svg xmlns="http://www.w3.org/2000/svg" class="symbol-bank" aria-hidden="true">
+ <symbol id="i-flower" viewBox="0 0 24 24"><path d="M12 11c-4-1.3-5-5.6-2.4-8.8l2.4 1.2 2.4-1.2c2.4 3.1 1.6 7.3-2.4 8.8Zm1 1c.4-4.1 4.1-6.5 8-5.5l-.3 2.7 1.9 1.9c-1.9 3.5-6.2 4.4-9.6.9Zm-.1 1.1c4 .5 6.7 4.4 5.6 8.1l-2.7-.3-1.9 1.9c-3.5-1.9-4.3-6.2-1-9.7Zm-1.4-.2c-.3 4.2-4.2 6.8-8 5.7l.3-2.7-1.9-1.9c1.9-3.5 6.2-4.3 9.6-1.1Zm-.4-1.5C7.4 12.6 3.6 10.4 3 6.8l2.5-1.1.8-2.5c3.8.3 6.2 4 4.8 8.2Z" fill="currentColor" stroke="none"/></symbol>
+ <symbol id="i-squares" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.7"/><rect x="14" y="3" width="7" height="7" rx="1.7"/><rect x="3" y="14" width="7" height="7" rx="1.7"/><rect x="14" y="14" width="7" height="7" rx="1.7"/></symbol>
+ <symbol id="i-bili" viewBox="0 0 24 24"><path d="m8 3 3 3m5-3-3 3"/><rect x="2.5" y="6.5" width="19" height="14" rx="4"/><path d="M8 11v2m8-2v2m-6 3c1.2 1 2.8 1 4 0"/></symbol>
+ <symbol id="i-terminal" viewBox="0 0 24 24"><path d="m4 6 6 6-6 6m8 0h7"/></symbol>
+ <symbol id="i-zoom" viewBox="0 0 24 24"><path d="M14 4h6v6m0-6-7 7M10 20H4v-6m0 6 7-7"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 10.5 7L8 19Z" fill="currentColor" stroke="none"/></symbol>
+ <symbol id="i-camera" viewBox="0 0 24 24"><path d="M3 7h4l1.6-2.5h6.8L17 7h4v13H3Z"/><circle cx="12" cy="13" r="3.6"/></symbol>
+ <symbol id="i-book" viewBox="0 0 24 24"><path d="M3 5.5c3-1.4 6.1-.9 9 1 2.9-1.9 6-2.4 9-1v13c-3-1-6-.6-9 1.4-3-2-6-2.4-9-1.4Zm9 1v13"/></symbol>
+ <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="m3.5 6 8.5 6.5L20.5 6"/></symbol>
+ <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18"/></symbol>
+ <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+</svg>
+<header class="mast">
+  <div class="page-wrap mast-inner">
+    <a class="brand" href="#home"><img src="assets/web/avatar.webp" width="42" height="42" alt=""><span>茶理的小站</span></a>
+    <button class="menu-toggle" aria-label="展开导航" aria-expanded="false" aria-controls="site-nav" type="button" hidden><svg class="icon" aria-hidden="true"><use class="menu-open-icon" href="#i-menu"/><use class="menu-close-icon" href="#i-close"/></svg></button>
+    <nav id="site-nav" aria-label="主导航">
+      <a href="#home">首页</a><a href="#showcase">游戏展柜</a><a href="#workbench">AI 工作台</a><a href="#music">一起听</a><a href="#interests">游戏与追番</a><a href="#journal">旧录像</a><a href="#contact">联系我</a>
+    </nav>
+    <a class="bili-link" href="https://space.bilibili.com/17261139" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-bili"/></svg>我的 B 站</a>
+  </div>
+</header>
+<main id="main-content" tabindex="-1">
+ <section class="hero" id="home" aria-labelledby="home-title" tabindex="-1">
+   <img class="hero-art" src="assets/web/garden.webp" srcset="assets/web/garden-800.webp 800w, assets/web/garden-1200.webp 1200w, assets/web/garden.webp 1672w" sizes="(max-width: 580px) calc(100vw - 16px), min(1560px, 96vw)" width="1672" height="941" fetchpriority="high" alt="花枝垂下，白发猫耳的茶理伸手接住一片花瓣">
+   <div class="hero-shade"></div>
+   <div class="page-wrap hero-inner"><div class="hero-copy">
+     <p class="signature"><span aria-hidden="true"></span>茶理chaly · chaly27</p>
+     <h1 id="home-title">我系茶理</h1>
+     <p class="hero-intro">以前在 B 站发 CS 视频的时候，我还叫「茶茶」<br>平时打打游戏看看番，有空也拿 AI 折腾点小东西～</p>
+     <nav class="hero-actions" aria-label="从首页出发">
+       <a class="hero-action" href="#showcase"><svg class="icon" aria-hidden="true"><use href="#i-squares"/></svg>逛展柜</a>
+       <a class="hero-action" href="#interests"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>游戏与追番</a>
+       <a class="hero-action" href="#workbench"><svg class="icon" aria-hidden="true"><use href="#i-terminal"/></svg>AI 工作台</a>
+       <a class="hero-action" href="#music"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>一起听</a>
+       <a class="hero-action" href="#journal"><svg class="icon" aria-hidden="true"><use href="#i-camera"/></svg>旧录像</a>
+       <a class="hero-action" href="#contact"><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg>联系我</a>
+     </nav>
+   </div></div>
+ </section>
+ <div class="page-wrap main-row">
+  <section id="showcase" class="gallery" aria-labelledby="show-title" tabindex="-1">
+    <div class="section-heading"><svg class="section-flower" aria-hidden="true"><use href="#i-flower"/></svg><h2 id="show-title">游戏展柜</h2><span class="heading-line"></span></div>
+    <p class="section-note">求生肯定得放第一个——我15年从盗版入坑，断断续续混野玩了两年，17年底为了跟朋友联机才入的正版（而且还是68原价买的 <span class="kaomoji">_(:з」∠)_</span>）</p>
+    <div class="gallery-grid">
+      <a class="display-card" href="https://steamcommunity.com/sharedfiles/filedetails/?id=1798000183" target="_blank" rel="noopener noreferrer">
+        <div class="display-image"><img src="assets/showcase/left-4-dead-2-rooftop.webp" width="800" height="450" alt="夜间公路上，几名角色聚在一辆蓝白轿车旁，一名队友站在车顶"><span class="media-icon" aria-hidden="true"><svg class="icon"><use href="#i-camera"/></svg></span></div>
+        <div class="display-caption"><p>Steam 截图</p><h3>求生之路 2</h3><span>车顶上还有一位</span></div>
+      </a>
+      <a class="display-card" href="https://www.bilibili.com/video/BV1Tt411B7yk/" target="_blank" rel="noopener noreferrer">
+        <div class="display-image"><img src="assets/music/csgo.webp" width="840" height="473" alt="我在 CS:GO 里录下的纯白 AK"><span class="media-icon" aria-hidden="true"><svg class="icon"><use href="#i-play"/></svg></span></div>
+        <div class="display-caption"><p>B 站录像</p><h3>反恐精英</h3><span>CS:GO 里的纯白 AK</span></div>
+      </a>
+      <a class="display-card" href="https://steamcommunity.com/sharedfiles/filedetails/?id=1630180009" target="_blank" rel="noopener noreferrer">
+        <div class="display-image"><img src="assets/showcase/neptunia.webp" width="750" height="500" alt="我的《海王星 Re;Birth1》截图"><span class="media-icon" aria-hidden="true"><svg class="icon"><use href="#i-camera"/></svg></span></div>
+        <div class="display-caption"><p>Steam 截图</p><h3>海王星</h3><span>Re;Birth1</span></div>
+      </a>
+    </div>
+    <div class="showcase-voices">
+      <h3>《约战：精灵再临》里的琴里和四糸乃</h3>
+      <ul>
+        <li><a href="https://www.bilibili.com/video/BV1Kb411v78r/?p=1" target="_blank" rel="noopener noreferrer"><img src="assets/showcase/kotori.webp" width="68" height="46" loading="lazy" alt=""><span><strong>五河琴里</strong><small>司令官的小憩</small></span><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg></a></li>
+        <li><a href="https://www.bilibili.com/video/BV1Kb411v78r/?p=2" target="_blank" rel="noopener noreferrer"><img src="assets/showcase/yoshino.webp" width="68" height="46" loading="lazy" alt=""><span><strong>四糸乃</strong><small>御狮万福</small></span><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg></a></li>
+      </ul>
+    </div>
+  </section>
+  <section id="workbench" class="workbench" aria-labelledby="work-title" tabindex="-1">
+   <div class="section-heading"><span class="tool-symbol" aria-hidden="true">✧</span><h2 id="work-title">AI 工作台</h2><span class="heading-line"></span></div>
+   <div class="work-card">
+     <a class="work-preview" href="assets/web/assistant.webp" data-dialog="screen-dialog" aria-label="查看异环知识助手的完整运行截图">
+       <img src="assets/web/assistant.webp" width="1080" height="640" loading="lazy" alt="">
+       <span><svg class="icon" aria-hidden="true"><use href="#i-zoom"/></svg>查看运行截图</span>
+     </a>
+     <div class="work-copy">
+     <div class="work-meta"><span><svg class="icon" aria-hidden="true"><use href="#i-terminal"/></svg>异环知识助手</span><small>离线示例</small></div>
+     <h3>薄荷的生日是哪天？</h3>
+     <p class="work-description">给《异环》写了个查资料的小工具，断网也能用</p>
+     <details class="answer"><summary><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><span class="when-closed">查看答案</span><span class="when-open">收起答案</span></summary>
+      <div class="answer-body"><strong>6 月 1 日</strong>，和儿童节是同一天<a href="https://m.wywyx.com/wiki/578643.html" target="_blank" rel="noopener noreferrer">查看角色图鉴</a></div>
+     </details>
+     <a class="work-source" href="https://github.com/chaly27yhy/nte-rag" target="_blank" rel="noopener noreferrer">GitHub 源码 <span aria-hidden="true">↗</span></a>
+     </div>
+   </div>
+  </section>
+ </div>
+ <section class="tv-exhibit page-wrap" aria-labelledby="tv-title">
+  <div class="tv-display">
+    <a class="tv-print" href="assets/showcase/emoticon-tv.webp" data-dialog="tv-dialog" aria-label="放大看小电视的表情拼图">
+      <img src="assets/showcase/emoticon-tv.webp" width="486" height="493" loading="lazy" alt="黑发与白发角色头像拼成的哔哩哔哩小电视">
+      <span class="tv-zoom" aria-hidden="true"><svg class="icon"><use href="#i-zoom"/></svg></span>
+    </a>
+    <div class="tv-caption">
+      <p class="tv-medium">Steam 表情拼图</p>
+      <h2 id="tv-title">我的小电视</h2>
+      <p>拿香草和巧克力的表情拼了台 B 站小电视！哔哩哔哩，干杯～ <span aria-hidden="true">🍻</span></p>
+      <a href="https://steamcommunity.com/id/chaly27/" target="_blank" rel="noopener noreferrer">查看我的 Steam 展柜</a>
+    </div>
+  </div>
+</section>
+<dialog class="dialog tv-dialog" id="tv-dialog" aria-labelledby="tv-detail-title">
+  <button autofocus type="button" class="close-dialog" data-close aria-label="关闭小电视大图"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+  <h2 id="tv-detail-title">Steam 表情拼成的小电视</h2>
+  <img src="assets/showcase/emoticon-tv.webp" width="486" height="493" loading="lazy" alt="完整的 27 列、26 行表情拼图，白发的是香草，黑发的是巧克力">
+  <p>27 列，26 行，一共 702 枚表情</p>
+</dialog>
+<section class="ch-stories ch-music page-wrap" id="music" aria-labelledby="music-title" tabindex="-1">
+  <header class="ch-section-heading">
+    <h2 id="music-title">一起听</h2>
+    <span class="ch-heading-line" aria-hidden="true"></span>
+  </header>
+  <p class="ch-music-intro">我其实不怎么懂乐理，不过《异环》里不是有钢琴和吉他嘛，就用 AI 写了个自动演奏程序，让它照着谱子替我弹——《海阔天空》和《成都》就是这么录的</p>
+  <ul class="ch-albums">
+    <li>
+      <a class="ch-album" href="https://www.bilibili.com/video/BV1fqJi6HE98/" target="_blank" rel="noopener noreferrer">
+        <div class="ch-record"><img src="assets/music/piano.webp" width="320" height="180" loading="lazy" alt=""></div>
+        <div class="ch-album-copy"><span class="ch-meta">钢琴自动演奏 · 我的投稿</span><h3>海阔天空</h3></div>
+        <span class="ch-play" aria-hidden="true"></span>
+      </a>
+    </li>
+    <li>
+      <a class="ch-album" href="https://www.bilibili.com/video/BV1tKsQ64Eoh/" target="_blank" rel="noopener noreferrer">
+        <div class="ch-record"><img src="assets/music/guitar.webp" width="320" height="180" loading="lazy" alt=""></div>
+        <div class="ch-album-copy"><span class="ch-meta">吉他自动演奏 · 我的投稿</span><h3>成都</h3></div>
+        <span class="ch-play" aria-hidden="true"></span>
+      </a>
+    </li>
+    <li>
+      <a class="ch-album" href="https://www.bilibili.com/video/BV1N4411k7ga/" target="_blank" rel="noopener noreferrer">
+        <div class="ch-record"><img src="assets/music/counting-stars.webp" width="320" height="180" loading="lazy" alt=""></div>
+        <div class="ch-album-copy"><span class="ch-meta">我收藏的 · 球球特别大</span><h3 lang="en">Counting Stars</h3></div>
+        <span class="ch-play" aria-hidden="true"></span>
+      </a>
+    </li>
+  </ul>
+  <details class="ch-score-note">
+    <summary>程序怎么替我弹琴？</summary>
+    <p>拿钢琴来说，游戏里中音的「1」在 A 键，程序读进 MIDI 文件或简谱，轮到这个音就按下 A，到点再松开；吉他那份还会用鼠标选和弦、扫弦</p>
+  </details>
+</section>
+
+<section class="ch-stories interests page-wrap" id="interests" aria-labelledby="interests-title" tabindex="-1">
+  <header class="ch-section-heading">
+    <h2 id="interests-title">游戏与追番</h2>
+    <span class="ch-heading-line" aria-hidden="true"></span>
+  </header>
+  <div class="interests-columns">
+    <section aria-labelledby="games-title">
+      <h3 id="games-title">我的游戏库</h3>
+      <ul class="interests-games">
+        <li><a href="https://store.steampowered.com/app/550/" target="_blank" rel="noopener noreferrer">
+          <img src="assets/interests/left-4-dead-2.webp" alt="" width="460" height="215" loading="lazy">
+          <span>求生之路 2</span>
+        </a></li>
+        <li><a href="https://store.steampowered.com/app/730/" target="_blank" rel="noopener noreferrer" aria-label="反恐精英（CS），查看 Counter-Strike 2 的 Steam 商店页">
+          <img src="assets/interests/counter-strike.webp" alt="Counter-Strike 2 封面" width="460" height="215" loading="lazy">
+          <span>反恐精英（CS）</span>
+        </a></li>
+        <li><a href="https://store.steampowered.com/app/282900/" target="_blank" rel="noopener noreferrer" aria-label="海王星系列，查看海王星 Re;Birth1 的 Steam 商店页">
+          <img src="assets/interests/neptunia-rebirth1.webp" alt="海王星 Re;Birth1 封面" width="460" height="215" loading="lazy">
+          <span>海王星系列</span>
+        </a></li>
+        <li><a href="https://store.steampowered.com/app/1172470/" target="_blank" rel="noopener noreferrer">
+          <img src="assets/interests/apex.webp" alt="" width="460" height="215" loading="lazy">
+          <span>Apex 英雄</span>
+        </a></li>
+        <li><a href="https://store.steampowered.com/app/359550/" target="_blank" rel="noopener noreferrer">
+          <img src="assets/interests/siege.webp" alt="" width="460" height="215" loading="lazy">
+          <span>彩虹六号：围攻</span>
+        </a></li>
+        <li><a href="https://store.steampowered.com/app/1238840/" target="_blank" rel="noopener noreferrer">
+          <img src="assets/interests/battlefield-1.webp" alt="" width="460" height="215" loading="lazy">
+          <span>战地 1</span>
+        </a></li>
+        <li><a href="https://store.steampowered.com/curator/34827950-Resident-Evil/" target="_blank" rel="noopener noreferrer">
+          <img src="assets/interests/resident-evil-2.webp" alt="生化危机 2 封面" width="460" height="215" loading="lazy">
+          <span>生化危机系列</span>
+        </a></li>
+        <li><a href="https://store.steampowered.com/app/3240220/" target="_blank" rel="noopener noreferrer" aria-label="侠盗猎车手（GTA）系列，查看 GTA V 增强版的 Steam 商店页">
+          <img src="assets/interests/gta-v.webp" alt="Grand Theft Auto V 封面" width="460" height="215" loading="lazy">
+          <span>侠盗猎车手（GTA）系列</span>
+        </a></li>
+      </ul>
+      <h4>一些手游的摸鱼录屏</h4>
+      <ul class="interests-clips">
+        <li><a href="https://www.bilibili.com/video/BV19th86WEWb/" target="_blank" rel="noopener noreferrer">
+          <span>王者荣耀</span>司马懿来抢孙尚香的皮肤了
+          <svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>
+        </a></li>
+        <li><a href="https://www.bilibili.com/video/BV1RS421K7WN/" target="_blank" rel="noopener noreferrer">
+          <span>影之诗</span>入坑第三天的一场对局
+          <svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>
+        </a></li>
+        <li><a href="https://www.bilibili.com/video/BV1xW411F7Gb/" target="_blank" rel="noopener noreferrer">
+          <span>第五人格</span>遇到四个「皮善家」
+          <svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>
+        </a></li>
+      </ul>
+    </section>
+    <section class="anime-shelf" aria-labelledby="anime-title">
+  <h3 id="anime-title">我追过的番</h3>
+  <p class="interests-intro">看过展柜应该能猜到我追过《约战》了吧233<br>海王星我也是游戏玩过、番也追过，干脆两边都放了</p>
+  <ul class="interests-posters" id="anime-posters">
+    <li><a href="https://www.bilibili.com/bangumi/play/ss4188" target="_blank" rel="noopener noreferrer">
+      <img src="assets/interests/date-a-live.webp" alt="" width="280" height="373" loading="lazy">
+      <span>约会大作战</span>
+    </a></li>
+    <li><a href="https://www.bilibili.com/bangumi/play/ss4185" target="_blank" rel="noopener noreferrer">
+      <img src="assets/interests/jojo.webp" alt="" width="280" height="373" loading="lazy">
+      <span>JOJO的奇妙冒险</span><small>星尘远征军</small>
+    </a></li>
+    <li><a href="https://www.bilibili.com/bangumi/play/ss24581" target="_blank" rel="noopener noreferrer">
+      <img src="assets/interests/grand-blue.webp" alt="" width="280" height="373" loading="lazy">
+      <span>碧蓝之海</span>
+    </a></li>
+    <li><a href="https://www.bilibili.com/bangumi/play/ss25619" target="_blank" rel="noopener noreferrer">
+      <img src="assets/interests/ms-vampire.webp" alt="" width="280" height="373" loading="lazy">
+      <span>邻家索菲</span>
+    </a></li>
+      <li><a href="https://www.bilibili.com/bangumi/play/ss4400" target="_blank" rel="noopener noreferrer">
+        <img src="assets/interests/danganronpa.webp" alt="" width="280" height="373" loading="lazy">
+        <span>弹丸论破</span>
+      </a></li>
+      <li><a href="https://www.bilibili.com/bangumi/play/ss1588" target="_blank" rel="noopener noreferrer">
+        <img src="assets/interests/guilty-crown.webp" alt="" width="280" height="373" loading="lazy">
+        <span>罪恶王冠</span>
+      </a></li>
+      <li><a href="https://www.bilibili.com/bangumi/play/ss530" target="_blank" rel="noopener noreferrer">
+        <img src="assets/interests/neptunia-anime.webp" alt="" width="280" height="373" loading="lazy">
+        <span>超次元游戏 海王星</span>
+      </a></li>
+      <li><a href="https://www.bilibili.com/bangumi/play/ss5798" target="_blank" rel="noopener noreferrer">
+        <img src="assets/interests/one-room.webp" alt="" width="280" height="373" loading="lazy">
+        <span>One Room</span>
+      </a></li>
+      <li><a href="https://www.bilibili.com/bangumi/play/ss2576" target="_blank" rel="noopener noreferrer">
+        <img src="assets/interests/overlord.webp" alt="" width="280" height="373" loading="lazy">
+        <span>OVERLORD</span>
+      </a></li>
+      <li><a href="https://www.bilibili.com/bangumi/play/ss281" target="_blank" rel="noopener noreferrer">
+        <img src="assets/interests/amagi.webp" alt="" width="280" height="373" loading="lazy">
+        <span>甘城光辉游乐园</span>
+      </a></li>
+      <li><a href="https://www.bilibili.com/bangumi/play/ss2783" target="_blank" rel="noopener noreferrer">
+        <img src="assets/interests/dog-and-scissors.webp" alt="" width="280" height="373" loading="lazy">
+        <span>狗与剪刀的正确用法</span>
+      </a></li>
+      <li><a href="https://www.bilibili.com/bangumi/play/ss710" target="_blank" rel="noopener noreferrer">
+        <img src="assets/interests/sankarea.webp" alt="" width="280" height="373" loading="lazy">
+        <span>散华礼弥</span>
+      </a></li>
+      <li><a href="https://www.bilibili.com/bangumi/play/ss1672?spm_id_from=333.1387.0.0" target="_blank" rel="noopener noreferrer">
+        <img src="assets/interests/toradora.webp" alt="" width="280" height="373" loading="lazy">
+        <span>龙与虎</span>
+      </a></li>
+      <li><a href="https://www.bilibili.com/bangumi/play/ss28625?spm_id_from=333.1387.0.0" target="_blank" rel="noopener noreferrer">
+        <img src="assets/interests/cautious-hero.webp" alt="" width="280" height="373" loading="lazy">
+        <span>这个勇者明明超强却过分慎重</span>
+      </a></li>
+  </ul>
+  <button type="button" class="anime-more" aria-controls="anime-posters" hidden>展开片单</button>
+</section>
+  </div>
+</section>
+<section class="ch-stories ch-journal page-wrap" id="journal" aria-labelledby="journal-title" tabindex="-1">
+  <header class="ch-section-heading">
+    <h2 id="journal-title">以前的【茶茶】</h2>
+    <span class="ch-heading-line" aria-hidden="true"></span>
+  </header>
+  <div class="ch-notes">
+    <a class="ch-note ch-video-note" href="https://www.bilibili.com/video/BV1Tt411B7yk/" target="_blank" rel="noopener noreferrer">
+      <span class="ch-meta">CS:GO · 2018 年的录像</span>
+      <h3>我又卡出了纯白 AK……</h3>
+      <p>上次是纯黑的二西莫夫，这回轮到 AK 白成这样了，估计又是贴图崩了吧，好在当年录下来了</p>
+      <span class="ch-note-dest">去 B 站看录像</span>
+    </a>
+    <a class="ch-note" href="https://steamcommunity.com/id/chaly27/recommended/550/" target="_blank" rel="noopener noreferrer">
+      <span class="ch-meta">求生之路 2 · 我的 Steam 评测</span>
+      <h3>「可以说求生是我的游戏入宅作」</h3>
+      <p>我那个 Steam 号就是为了跟朋友打求生才注册的，g胖的阴谋再一次成功了23333<br>这游戏虽然已经过气了，但真要说弃坑，我觉得还是不太可能～</p>
+      <span class="ch-note-dest">读 Steam 原文</span>
+    </a>
+  </div>
+</section>
+</main>
+<footer class="ch-footer contact-footer" id="contact" aria-labelledby="contact-title" tabindex="-1">
+  <div class="contact-inner page-wrap">
+    <div class="contact-profile">
+      <h2 id="contact-title">联系我</h2>
+      <div class="ch-signature contact-signature">
+        <img src="assets/web/avatar.webp" width="42" height="42" loading="lazy" alt="">
+        <div class="contact-names"><strong>茶理chaly</strong><span>chaly27</span></div>
+      </div>
+      <nav class="ch-social contact-social" aria-label="茶理在其他平台的主页">
+        <a href="https://space.bilibili.com/17261139" target="_blank" rel="noopener noreferrer">哔哩哔哩</a>
+        <a href="https://steamcommunity.com/id/chaly27/" target="_blank" rel="noopener noreferrer">Steam</a>
+        <a href="https://github.com/chaly27yhy" target="_blank" rel="noopener noreferrer">GitHub <span>@chaly27yhy</span></a>
+      </nav>
+    </div>
+    <div class="contact-details">
+      <dl class="contact-list">
+        <div><dt>常用邮箱</dt><dd><a href="mailto:chaly27@qq.com">chaly27@qq.com</a></dd></div>
+        <div><dt>Gmail</dt><dd><a href="mailto:chaly27yhy@gmail.com">chaly27yhy@gmail.com</a></dd></div>
+        <div><dt>QQ</dt><dd><span id="contact-qq" tabindex="-1">1623323452</span><button id="copy-qq" type="button" hidden>复制 QQ 号</button></dd></div>
+      </dl>
+      <p class="contact-status" role="status" id="contact-status" aria-atomic="true"></p>
+    </div>
+  </div>
+  <div class="contact-colophon page-wrap"><small>© 2026 茶理的小站</small></div>
+</footer>
+<div class="mascot" hidden>
+  <span class="mascot-bubble" role="status" aria-live="polite" aria-atomic="true"></span>
+  <button type="button" class="mascot-button" aria-label="让茶理眨眼" title="让茶理眨眼">
+    <img class="mascot-open" src="assets/web/mascot-open.webp" alt="">
+    <img class="mascot-wink" src="assets/web/mascot-wink.webp" alt="">
+  </button>
+</div>
+<dialog class="dialog screen-dialog" id="screen-dialog" aria-labelledby="screen-title">
+ <button autofocus type="button" class="close-dialog" data-close aria-label="关闭截图"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+ <h2 id="screen-title">异环知识助手</h2><p>这是我在本机查薄荷生日时的截图，回答下方列出了用到的资料和原文链接</p>
+ <img src="assets/web/assistant.webp" width="1080" height="640" loading="lazy" alt="离线问答页，薄荷的生日问题下方列出了本地资料与来源网址">
+ <a href="https://chaly27yhy.github.io/nte-rag/" target="_blank" rel="noopener noreferrer">打开项目主页</a>
+</dialog>
+</body>
+</html>

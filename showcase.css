@@ -1,0 +1,44 @@
+.display-image {aspect-ratio: 16 / 9; border-radius: .53rem;}
+.display-card {
+  background: linear-gradient(155deg, #fff 50%, #fff8f6);
+  border-radius: .85rem;
+  box-shadow: 0 2px 4px #48354108, 0 6px 16px #48354109;
+}
+.display-card:focus-visible {border-color: var(--rose);}
+.media-icon {background: #282532b5;}
+.showcase-voices {margin-top: 1.35rem;}
+.showcase-voices h3 {
+  margin: 0 0 .55rem;
+  color: var(--muted);
+  font-size: .85rem;
+  font-weight: 600;
+}
+.showcase-voices ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .65rem 1.1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.showcase-voices a {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  min-height: 3.6rem;
+  padding: .35rem .55rem .35rem .35rem;
+  border: 1px solid var(--rule);
+  border-radius: .65rem;
+  background: #fffcfb;
+}
+.showcase-voices img {flex: none; width: 4.25rem; height: 2.875rem; object-fit: cover; border-radius: .4rem;}
+.showcase-voices strong {display: block; font-size: .94rem;}
+.showcase-voices small {display: block; font-size: .79rem; color: var(--muted);}
+.showcase-voices .icon {width: .86rem; margin-inline: auto .25rem; color: var(--rose);}
+.showcase-voices a:is(:hover, :focus-visible) strong {color: var(--rose); text-decoration: underline; text-underline-offset: .2em;}
+@media (max-width: 445px) {
+  .showcase-voices ul {gap: .55rem;}
+  .showcase-voices a {gap: .4rem;}
+  .showcase-voices img {width: 2.75rem; height: 2.5rem;}
+  .showcase-voices .icon {display: none;}
+}
