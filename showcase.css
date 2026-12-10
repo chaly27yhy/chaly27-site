@@ -36,9 +36,12 @@
 .showcase-voices small {display: block; font-size: .79rem; color: var(--muted);}
 .showcase-voices .icon {width: .86rem; margin-inline: auto .25rem; color: var(--rose);}
 .showcase-voices a:is(:hover, :focus-visible) strong {color: var(--rose); text-decoration: underline; text-underline-offset: .2em;}
-@media (max-width: 445px) {
+@media (max-width: 27.8125em) {
   .showcase-voices ul {gap: .55rem;}
   .showcase-voices a {gap: .4rem;}
   .showcase-voices img {width: 2.75rem; height: 2.5rem;}
   .showcase-voices .icon {display: none;}
+}
+@media (max-width: 19em) {
+  .showcase-voices ul {grid-template-columns: 1fr;}
 }

@@ -46,14 +46,14 @@
 .tv-dialog { width: min(35rem, calc(100vw - 2rem)); }
 .tv-dialog img { max-width: 486px; max-height: 64dvh; object-fit: contain; margin-inline: auto; }
 .tv-dialog p { margin: .7rem 0 0; text-align: center; color: var(--muted); font-size: .88rem; }
-@media (max-width: 600px) {
+@media (max-width: 37.5em) {
   .tv-display { grid-template-columns: minmax(6.8rem, 34%) minmax(0, 1fr); gap: .9rem; padding: .5rem; }
   .tv-caption { padding-block: .45rem; }
   .tv-caption p { font-size: .9rem; }
   .tv-print { padding: .45rem; }
   .tv-zoom { height: 1.4rem; width: 1.4rem; right: .35rem; bottom: .35rem; }
 }
-@media (max-width: 360px) {
+@media (max-width: 22.5em) {
   .tv-display { grid-template-columns: 1fr; gap: .35rem; }
   .tv-print img { max-width: 8.5rem; }
   .tv-caption { padding: .6rem .7rem; }

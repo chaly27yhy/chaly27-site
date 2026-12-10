@@ -25,15 +25,15 @@ img {display: block; max-width: 100%}
 .skip {position: fixed; left: 1rem; top: -6rem; z-index: 10; background: white; border-radius: .5rem; padding: .7rem 1rem}
 .skip:focus {top: 1rem}
 .mast {position: sticky; top: 0; z-index: 5; background: #fffdfbf5; border-bottom: 1px solid #e9dfe2; backdrop-filter: blur(12px)}
-.mast-inner {height: 4.25rem; display: flex; align-items: center; gap: clamp(1.4rem,4vw,4rem)}
+.mast-inner {height: 4.25rem; display: flex; align-items: center; gap: clamp(1.4rem,4vw,64px); container: mast / inline-size}
 .brand, .bili-link, .hero-action, .work-meta, .work-meta>span, .answer summary, .section-heading, .signature {display: flex; align-items: center}
-.brand {gap: .68rem; white-space: nowrap; margin-right: auto; font-family: var(--cjk-serif); font-size: 1.28rem; font-weight: 800; letter-spacing: .06em}
+.brand {gap: .68rem; white-space: nowrap; flex: none; margin-right: auto; font-family: var(--cjk-serif); font-size: 1.28rem; font-weight: 800; letter-spacing: .06em}
 .brand img {width: 2.55rem; height: 2.55rem; object-fit: cover; border-radius: 50%; padding: 2px; border: 1px solid #dac7d0; background: white}
 #site-nav {display: flex; align-self: stretch; gap: clamp(1rem,2.3vw,2.35rem)}
 #site-nav a {position: relative; display: flex; align-items: center; white-space: nowrap; font-weight: 550; font-size: .92rem; color: #5c5661}
 #site-nav a[aria-current], #site-nav a:hover {color: var(--rose)}
 #site-nav a[aria-current]::after {content: ""; position: absolute; left: 17%; right: 17%; bottom: .72rem; height: 2px; border-radius: 3px; background: #cd8da0}
-.bili-link {gap: .45rem; border: 1px solid #e3cbd2; background: #fff9fa; color: #83415d; border-radius: 2rem; padding: .43rem .85rem; font-size: .86rem; font-weight: 600}
+.bili-link {gap: .45rem; white-space: nowrap; border: 1px solid #e3cbd2; background: #fff9fa; color: #83415d; border-radius: 2rem; padding: .43rem .85rem; font-size: .86rem; font-weight: 600}
 .bili-link:hover {background: #f9e5eb}
 .menu-toggle,.menu-close-icon,.menu-toggle[aria-expanded="true"] .menu-open-icon {display: none}
 .menu-toggle[aria-expanded="true"] .menu-close-icon {display: inline}
@@ -42,7 +42,8 @@ img {display: block; max-width: 100%}
   isolation: isolate;
   width: min(1560px,96%);
   margin: clamp(.65rem,1.25vw,1.25rem) auto 0;
-  height: clamp(25rem,34vw,32rem);
+  display: grid;
+  min-height: clamp(25rem,34vw,32rem);
   overflow: hidden;
   border-radius: clamp(.95rem,1.65vw,1.6rem);
   background: #41454c;
@@ -53,7 +54,7 @@ img {display: block; max-width: 100%}
 .hero-art, .hero-shade {position: absolute; inset: 0; width: 100%; height: 100%}
 .hero-art {object-fit: cover; object-position: center 43%; z-index: -3}
 .hero-shade {z-index: -2; background: linear-gradient(90deg,#242639c9 0%,#302b40a8 24%,#39314236 49%,transparent 67%)}
-.hero-inner {display: flex; align-items: center; height: 100%; width: min(1240px,calc(100vw - clamp(2.5rem,10vw,10rem)),calc(100% - 3rem))}
+.hero-inner {display: flex; align-items: center; width: min(1240px,calc(100vw - clamp(2.5rem,10vw,10rem)),calc(100% - 3rem))}
 .hero-copy {max-width: 54%; padding-block: 1rem}
 .signature {margin: 0 0 .75rem; gap: .7rem; color: #f8e1e6; font-family: var(--cjk-serif); letter-spacing: .13em; font-weight: 650; font-size: 1.03rem}
 .signature span {height: 1px; width: 2rem; background: #efb6c5}
@@ -72,7 +73,7 @@ img {display: block; max-width: 100%}
 .section-heading h2 {font-family: var(--cjk-serif); font-size: clamp(1.5rem,2.15vw,2rem); letter-spacing: .05em; line-height: 1.3; margin: 0; font-weight: 760; white-space: nowrap}
 .section-flower,.tool-symbol {width: 1.34rem; height: 1.34rem; color: #b96d87; flex: none}
 .section-flower {transform: rotate(-12deg)}
-.tool-symbol {display: grid; place-content: center; font: 2rem/1 Georgia,serif}
+.tool-symbol {display: grid; place-content: center; width: 1.5rem; font: 2rem/1 Georgia,serif}
 .heading-line {height: 1px; flex: 1; background: linear-gradient(90deg,#dbbdc8,var(--rule) 70%,transparent); margin-left: .25rem}
 .section-note {color: var(--muted); margin: .6rem 0 1.05rem; font-size: .95rem; line-height: 1.65}
 .gallery-grid {display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(.65rem,1.12vw,1.1rem)}
@@ -122,10 +123,22 @@ img {display: block; max-width: 100%}
 .mascot {
   position: fixed;
   z-index: 4;
-  right: max(.65rem, env(safe-area-inset-right));
+  right: .4rem;
   bottom: max(.75rem, env(safe-area-inset-bottom));
-  width: clamp(3.75rem, 6vw, 5.8rem);
+  /* Stay inside the gutter of the centered .page-wrap, including its focus outlines. */
+  width: min(5.8rem, max(5%, 50% - 620px) - .85rem);
   pointer-events: none;
+}
+.mascot-toggle {
+  margin-left: .75rem;
+  min-height: 2.75rem;
+  padding: 0 .35rem;
+  color: #783e56;
+  background: transparent;
+  border: 0;
+  font-size: .83rem;
+  text-decoration: underline;
+  text-underline-offset: .22em;
 }
 .mascot-button {
   position: relative;
@@ -142,8 +155,8 @@ img {display: block; max-width: 100%}
 }
 .mascot-button img {width: 100%; height: 100%; object-fit: contain; pointer-events: none}
 .mascot-wink {position: absolute; inset: 0; visibility: hidden}
-.is-winking .mascot-open {visibility: hidden}
-.is-winking .mascot-wink {visibility: visible}
+.wink-ready.is-winking .mascot-open {visibility: hidden}
+.wink-ready.is-winking .mascot-wink {visibility: visible}
 .mascot-bubble {
   position: absolute;
   right: 42%;
@@ -176,19 +189,24 @@ img {display: block; max-width: 100%}
 .screen-dialog {width: 53rem}
 .screen-dialog p {color: var(--muted)}
 .screen-dialog img {height: auto; width: 100%; border-radius: .4rem; margin: 1rem 0}
-@media (max-width: 960px) {
-  .main-row {grid-template-columns: minmax(0,1.8fr) minmax(235px,1fr); gap: 1.35rem}
+@container mast (max-width: 54rem) {
   #site-nav {gap: 1rem}
+}
+@media (max-width: 60em) {
+  .main-row {grid-template-columns: minmax(0,1.8fr) minmax(235px,1fr); gap: 1.35rem}
   .mast-inner {gap: 1.3rem}
   .display-caption {padding-inline: .2rem}
 }
-@media (max-width: 900px) {
-  .menu-toggle:not([hidden]) {display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 0; background: transparent; border-radius: .65rem}
-  .menu-toggle[aria-expanded="true"] {background: #f5e7ec; color: #7c3f59}
-  .menu-toggle .icon {width: 1.4rem; height: 1.4rem}
+@media (max-width: 56.25em) {
+  .mascot {position: absolute; width: 3.4rem; right: 1rem; bottom: 1rem}
   .mast-inner {height: 3.75rem; gap: .65rem}
   .mast:not(.nav-ready) {position: static}
   .mast:not(.nav-ready) .mast-inner {height: auto; min-height: 3.75rem; flex-wrap: wrap; padding-block: .5rem}
+}
+@container mast (max-width: 50.625rem) {
+  .menu-toggle:not([hidden]) {display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 0; background: transparent; border-radius: .65rem}
+  .menu-toggle[aria-expanded="true"] {background: #f5e7ec; color: #7c3f59}
+  .menu-toggle .icon {width: 1.4rem; height: 1.4rem}
   .mast:not(.nav-ready) #site-nav {flex: 1 0 100%; flex-wrap: wrap; gap: .2rem}
   .nav-ready #site-nav {display: none; position: absolute; top: calc(100% + .35rem); right: 5%; width: min(19rem,90vw); max-height: calc(100dvh - 4.5rem); overflow: auto; background: #fffcfa; border: 1px solid var(--rule); border-radius: .85rem; box-shadow: 0 10px 28px #412c4024; padding: .45rem}
   .nav-ready #site-nav.is-open {display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .2rem}
@@ -196,27 +214,27 @@ img {display: block; max-width: 100%}
   #site-nav a[aria-current] {background: #f7e8ed}
   #site-nav a[aria-current]::after {display: none}
 }
-@media (max-width: 780px) {
+@media (max-width: 48.75em) {
   .main-row {grid-template-columns: 1fr; gap: 2.2rem}
   .gallery-grid {gap: .8rem}
   .display-caption {padding-inline: .5rem}
   .hero-copy {max-width: 60%}
   .hero-intro {font-size: .94rem}
 }
-@media (max-width: 580px) {
+@media (max-width: 36.25em) {
   html {scroll-padding-top: 4.3rem}
   .page-wrap {width: calc(100% - 2.25rem)}
   .brand {font-size: 1.12rem; gap: .45rem}
   .brand img {width: 2.15rem; height: 2.15rem}
   .bili-link {font-size: .78rem; padding: .35rem .63rem}
-  .hero {width: calc(100% - 16px); height: auto; margin-top: .5rem; color: var(--ink); background: linear-gradient(160deg,#fbf1f1 55%,#fff9f4); box-shadow: 0 6px 18px -14px #623f50a6}
+  .hero {display: block; width: calc(100% - 16px); min-height: 0; margin-top: .5rem; color: var(--ink); background: linear-gradient(160deg,#fbf1f1 55%,#fff9f4); box-shadow: 0 6px 18px -14px #623f50a6}
   .hero-art {position: relative; inset: auto; width: 100%; height: auto; aspect-ratio: 1.95; object-position: center 40%; mask-image: linear-gradient(#000 78%,transparent)}
   .hero-shade {display: none}
   .hero-inner {display: block; width: calc(100% - 2rem)}
   .hero-copy {max-width: none; padding: .5rem 0 1.35rem}
-  .signature {margin-bottom: .3rem; color: #8b5369; font-size: .88rem}
+  .signature {margin: 0 3.25rem .3rem 0; color: #8b5369; font-size: .88rem}
   .signature span {background: #b26f84; width: 1.5rem}
-  .hero h1 {font-size: 2.85rem; text-shadow: none}
+  .hero h1 {margin-right: 3.25rem; font-size: min(2.85rem, 18vw); text-shadow: none}
   .hero-intro {line-height: 1.75; margin: .5rem 0 1.03rem; color: #50474f}
   .hero-actions {--action-min-width: 6.4rem; gap: .45rem}
   .hero-action {font-size: .88rem; padding-inline: .25rem; border-color: #dfb5c4; box-shadow: inset 0 1px #fff9}
@@ -227,7 +245,31 @@ img {display: block; max-width: 100%}
   .main-row {padding-top: 1.65rem}
   .section-note {font-size: .91rem}
   .screen-dialog {padding: 1.2rem}
-  .mascot {width: 3rem; right: max(.35rem, env(safe-area-inset-right)); bottom: max(.55rem, env(safe-area-inset-bottom))}
+  .mascot {width: 2.7rem; top: calc((100vw - 16px) / 1.95 - 1rem); bottom: auto; right: .85rem}
+}
+@media (max-width: 22.25em) {
+  .mast-inner {gap: .35rem}
+  .bili-link {padding-inline: .45rem}
+  .bili-link .icon {display: none}
+  .brand {font-size: 1rem; gap: .3rem}
+  .signature, .hero h1 {margin-right: 0}
+  .mascot {width: min(2.7rem, 14vw); top: calc((100vw - 16px) / 1.95); transform: translateY(-92%)}
+}
+@media (max-width: 19em) {
+  .mast-inner {width: calc(100% - 1rem)}
+  .bili-link {width: 2.75rem; height: 2.75rem; justify-content: center; padding: 0}
+  .bili-link .icon {display: block; width: 1.25rem; height: 1.25rem}
+  .bili-link span {display: none}
+  #site-nav a {white-space: normal; padding-inline: .5rem}
+  .display-card {grid-template-columns: 1fr}
+  .display-caption {min-width: 0; padding-inline: .5rem}
+  .work-meta {flex-wrap: wrap}
+}
+@media (max-width: 15em) {
+  .brand img {display: none}
+  .menu-toggle:not([hidden]), .bili-link {width: 2.25rem; height: 2.25rem}
+  .signature {letter-spacing: .05em}
+  .signature span {display: none}
 }
 @media (prefers-reduced-motion: reduce) {
   html {scroll-behavior: auto}

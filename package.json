@@ -1,0 +1,13 @@
+{
+  "name": "chaly27-site",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "node scripts/build.mjs --check && node --check site.js && node --check contact.js && python scripts/check_site.py",
+    "test": "npm run check && node scripts/browser.cjs"
+  },
+  "devDependencies": {
+    "axe-core": "4.14.1",
+    "playwright-core": "1.65.2"
+  }
+}

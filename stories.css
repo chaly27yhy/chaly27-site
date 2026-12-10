@@ -24,7 +24,7 @@
 }
 .ch-section-heading h2 { font-size: clamp(1.8rem, 3.6vw, 2.55rem); line-height: 1.2; }
 .ch-heading-line { height: 1px; flex: 1; background: linear-gradient(90deg, #ddb9c6, transparent); }
-.ch-music { padding-block: clamp(2rem, 5vw, 4rem) 0; }
+.ch-music { container: albums / inline-size; padding-block: clamp(2rem, 5vw, 4rem) 0; }
 .ch-music-intro { max-width: 48rem; margin: -.55rem 0 1.15rem; color: var(--story-muted); font-size: .96rem; line-height: 1.85; text-wrap: pretty; }
 .ch-score-note { margin-top: .9rem; font-size: .9rem; }
 .ch-score-note summary { width: fit-content; min-height: 2.75rem; padding-block: .65rem; color: var(--story-wine); cursor: pointer; }
@@ -92,7 +92,7 @@
   box-shadow: 2px 2px 5px #28223533;
 }
 .ch-meta { display: block; color: var(--story-muted); font-size: .8125rem; line-height: 1.65; }
-.ch-album h3 { font-size: clamp(1.15rem, 1.65vw, 1.45rem); line-height: 1.35; margin-top: .2rem; }
+.ch-album h3 { font-size: clamp(1.15rem, 1.65vw, 1.45rem); line-height: 1.35; margin-top: .2rem; overflow-wrap: anywhere; }
 .ch-album:is(:hover, :focus-visible) .ch-record::before { transform: translateX(8%); }
 .ch-album:is(:hover, :focus-visible) .ch-play { background: var(--story-wine); color: #fff; }
 .ch-play {
@@ -151,7 +151,7 @@
 .ch-social a { color: inherit; padding-block: .4rem; font-size: .875rem; text-decoration: none; }
 .ch-social a:hover { color: #76394e; text-decoration: underline; text-underline-offset: .2em; }
 
-@media (max-width: 58rem) {
+@container albums (max-width: 52.25rem) {
   .ch-albums { grid-template-columns: 1fr; gap: .65rem; }
   .ch-album { grid-template-columns: 4.5rem minmax(0, 1fr) 2.2rem; padding: .8rem 1rem; gap: 1rem; }
   .ch-album h3 { font-size: 1.25rem; }
@@ -160,6 +160,15 @@
   .ch-notes { grid-template-columns: 1fr; }
   .ch-section-heading { margin-bottom: 1.1rem; }
   .ch-footer-inner { flex-wrap: wrap; }
+}
+@media (max-width: 19em) {
+  .ch-album { grid-template-columns: minmax(0, 1fr) auto; padding: .75rem; gap: .6rem; }
+  .ch-record { width: 4.5rem; }
+  .ch-play { grid-area: 1 / 2; }
+  .ch-album-copy { grid-column: 1 / -1; }
+  .ch-note { padding: .8rem; }
+  .ch-video-note { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; }
+  .ch-video-note::before { grid-area: 1 / 1; margin-bottom: .65rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ch-album, .ch-note, .ch-record::before { transition: none; }

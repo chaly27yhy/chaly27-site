@@ -1,0 +1,10 @@
+[
+  { "title": "求生之路 2", "image": "left-4-dead-2.webp", "url": "https://store.steampowered.com/app/550/" },
+  { "title": "反恐精英（CS）", "image": "counter-strike.webp", "alt": "Counter-Strike 2 封面", "label": "反恐精英（CS），查看 Counter-Strike 2 的 Steam 商店页", "url": "https://store.steampowered.com/app/730/" },
+  { "title": "海王星系列", "image": "neptunia-rebirth1.webp", "alt": "海王星 Re;Birth1 封面", "label": "海王星系列，查看海王星 Re;Birth1 的 Steam 商店页", "url": "https://store.steampowered.com/app/282900/" },
+  { "title": "Apex 英雄", "image": "apex.webp", "url": "https://store.steampowered.com/app/1172470/" },
+  { "title": "彩虹六号：围攻", "image": "siege.webp", "url": "https://store.steampowered.com/app/359550/" },
+  { "title": "战地 1", "image": "battlefield-1.webp", "url": "https://store.steampowered.com/app/1238840/" },
+  { "title": "生化危机系列", "image": "resident-evil-2.webp", "alt": "生化危机 2 封面", "url": "https://store.steampowered.com/curator/34827950-Resident-Evil/" },
+  { "title": "侠盗猎车手（GTA）系列", "image": "gta-v.webp", "alt": "Grand Theft Auto V 封面", "label": "侠盗猎车手（GTA）系列，查看 GTA V 增强版的 Steam 商店页", "url": "https://store.steampowered.com/app/3240220/" }
+]
