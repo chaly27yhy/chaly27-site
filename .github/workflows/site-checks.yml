@@ -16,6 +16,8 @@ jobs:
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 12
+    outputs:
+      index_sha: ${{ steps.package.outputs.index_sha }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -27,12 +29,65 @@ jobs:
       - run: npx --no-install playwright-core install --with-deps --only-shell chromium
       - run: npm test
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
         with:
           name: site-screenshots
-          path: test-results/*.png
+          path: |
+            test-results/home-390.png
+            test-results/home-1366.png
+            test-results/contact-390.png
+            test-results/contact-1366.png
           if-no-files-found: ignore
           retention-days: 7
+      - name: Package the tested site
+        id: package
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          mkdir _site
+          git archive HEAD index.html sitemap.xml '*.css' site.js contact.js assets | tar -x -C _site
+          echo "index_sha=$(sha256sum _site/index.html | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          path: _site
+
+  deploy:
+    needs: site
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check that main still points to this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+      - name: Deploy GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+      - name: Verify the live homepage
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+          INDEX_SHA: ${{ needs.site.outputs.index_sha }}
+        run: |
+          for attempt in {1..10}; do
+            if curl --fail --silent --show-error --max-time 15 -o "$RUNNER_TEMP/home.html" "${PAGE_URL}?check=${GITHUB_SHA}" &&
+               echo "$INDEX_SHA  $RUNNER_TEMP/home.html" | sha256sum --check --status; then
+              echo "Published homepage matches the tested commit."
+              exit 0
+            fi
+            sleep 6
+          done
+          echo "::error::Published homepage could not be verified"
+          exit 1
 
   external-links:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'

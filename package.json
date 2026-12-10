@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "build": "node scripts/build.mjs",
-    "check": "node scripts/build.mjs --check && node --check site.js && node --check contact.js && python scripts/check_site.py",
+    "check": "node scripts/build.mjs --check && node --check site.js && node --check contact.js && python scripts/check_site.py && python scripts/test_links.py",
     "test": "npm run check && node scripts/browser.cjs"
   },
   "devDependencies": {

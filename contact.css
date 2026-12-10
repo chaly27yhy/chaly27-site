@@ -95,3 +95,7 @@
   .contact-list dd { column-gap: .2rem; }
   .contact-list button { min-width: 2.6rem; padding-inline: .2rem; }
 }
+@container (max-width: 11rem) {
+  .contact-list > div { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .contact-list dt { line-height: 1.6; }
+}

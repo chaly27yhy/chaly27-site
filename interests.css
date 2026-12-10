@@ -70,6 +70,7 @@
 }
 .interests-games span, .interests-posters span {
   display: block;
+  overflow-wrap: anywhere;
   font-size: .95rem;
   font-weight: 650;
   line-height: 1.45;
@@ -88,6 +89,7 @@
 .interests-clips li {border-top: 1px solid var(--rule)}
 .interests-clips a {
   display: grid;
+  overflow-wrap: anywhere;
   grid-template-columns: 4.2rem minmax(0, 1fr) 1rem;
   align-items: center;
   gap: .4rem;
@@ -109,4 +111,14 @@
 }
 @media (max-width: 22rem) {
   .interests-posters {grid-template-columns: repeat(2, minmax(0, 1fr))}
+}
+@media (max-width: 13em) {
+  .interests ul.interests-games, .interests-posters {grid-template-columns: minmax(0, 1fr)}
+}
+@media (orientation: landscape) and (max-height: 28em) {
+  /* Leave room for the sticky navigation and the focused poster's caption. */
+  .interests-posters {grid-template-columns: repeat(auto-fit, minmax(max(5.5rem, 31dvh), 1fr))}
+  .interests-posters a {height: auto}
+  .interests-posters img {width: min(100%, max(3rem, 100dvh - 6.5rem) * 280 / 373); margin-inline: auto}
+  .interests-posters span {text-align: center}
 }

@@ -115,31 +115,37 @@ img {display: block; max-width: 100%}
   .work-card {display: grid; grid-template-columns: minmax(0,.85fr) minmax(0,1.15fr)}
   .work-preview {height: 100%; aspect-ratio: auto}
 }
-.dialog {color: var(--ink); background: #fffdfa; border: 1px solid #dfc8ce; border-radius: 1.2rem; box-shadow: 0 20px 90px #201f3240; padding: 1.7rem; max-height: 90dvh; max-width: calc(100vw - 2rem); overscroll-behavior: contain}
+.dialog {--dialog-pad: min(1.7rem, 5vw); color: var(--ink); background: #fffdfa; border: 1px solid #dfc8ce; border-radius: 1.2rem; box-shadow: 0 20px 90px #201f3240; padding: 0 var(--dialog-pad) var(--dialog-pad); max-height: 90dvh; max-width: calc(100vw - 2rem); overscroll-behavior: contain}
 .dialog:not([open]) {display: none}
 .dialog::backdrop {background: #2425359c; backdrop-filter: blur(4px)}
-.dialog h2 {font-family: var(--cjk-serif); font-size: 1.45rem; margin: 0 2.4rem .7rem 0}
-.close-dialog {position: absolute; top: .8rem; right: .85rem; border: 1px solid #e7d9dc; border-radius: 50%; background: #fff8fa; width: 2.4rem; height: 2.4rem; display: grid; place-items: center}
+.dialog-head {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .55rem;
+  margin-inline: calc(-1 * var(--dialog-pad));
+  padding: .7rem var(--dialog-pad);
+  background: inherit;
+}
+.dialog h2 {font-family: var(--cjk-serif); font-size: 1.45rem; line-height: 1.3; margin: 0; overflow-wrap: anywhere}
+.close-dialog {flex: none; border: 1px solid #e7d9dc; border-radius: 50%; background: #fff8fa; width: max(44px, 2.4rem); aspect-ratio: 1; display: grid; place-items: center}
+@media (max-height: 24em), (max-width: 22em) {
+  .dialog-head {padding-block: .45rem}
+  .dialog h2 {font-size: 1.1rem}
+}
 .mascot {
   position: fixed;
   z-index: 4;
-  right: .4rem;
+  right: max(.4rem, env(safe-area-inset-right));
   bottom: max(.75rem, env(safe-area-inset-bottom));
-  /* Stay inside the gutter of the centered .page-wrap, including its focus outlines. */
+  /* On desktop, stay in the gutter of the centered .page-wrap. */
   width: min(5.8rem, max(5%, 50% - 620px) - .85rem);
+  max-width: 30dvh;
   pointer-events: none;
 }
-.mascot-toggle {
-  margin-left: .75rem;
-  min-height: 2.75rem;
-  padding: 0 .35rem;
-  color: #783e56;
-  background: transparent;
-  border: 0;
-  font-size: .83rem;
-  text-decoration: underline;
-  text-underline-offset: .22em;
-}
+.mascot.is-moved {right: auto; bottom: auto}
 .mascot-button {
   position: relative;
   display: block;
@@ -151,21 +157,26 @@ img {display: block; max-width: 100%}
   background: transparent;
   filter: drop-shadow(0 2px 1px #fff) drop-shadow(0 3px 3px #452b4233);
   pointer-events: auto;
-  touch-action: manipulation;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
 }
+.mascot-button:active {cursor: grabbing}
 .mascot-button img {width: 100%; height: 100%; object-fit: contain; pointer-events: none}
 .mascot-wink {position: absolute; inset: 0; visibility: hidden}
 .wink-ready.is-winking .mascot-open {visibility: hidden}
 .wink-ready.is-winking .mascot-wink {visibility: visible}
-.mascot-bubble {
+.mascot-message {
   position: absolute;
-  right: 42%;
+  pointer-events: auto;
+  cursor: pointer;
   bottom: calc(100% + .52rem);
   width: max-content;
   max-width: min(13.5rem, 69vw);
   padding: .46rem .75rem;
   border: 1px solid #dfc3cb;
-  border-radius: .85rem .85rem .18rem .85rem;
+  border-radius: .85rem;
   background: #fffaf7;
   color: #4a3542;
   box-shadow: 0 3px 10px #49333c1a;
@@ -173,21 +184,39 @@ img {display: block; max-width: 100%}
   line-height: 1.55;
   text-wrap: pretty;
 }
-.mascot-bubble:empty {opacity: 0}
-.mascot-bubble::after {
+.mascot-message.below {top: calc(100% + .52rem); bottom: auto}
+.mascot-message.beside {max-width: min(13.5rem, var(--room))}
+.mascot-message.beside::after {display: none}
+.mascot-message:has(.mascot-bubble:empty) {opacity: 0; pointer-events: none}
+.mascot-bubble {display: block}
+.mascot-hint {display: block; margin-top: .25rem; color: var(--rose)}
+.mascot-reset {
+  display: block;
+  margin: .25rem auto 0;
+  padding: .2rem .7rem;
+  min-height: 2rem;
+  border: 1px solid #e3cbd2;
+  border-radius: 2rem;
+  background: #f9e5eb;
+  color: #783e56;
+  pointer-events: auto;
+}
+.mascot-bubble:empty ~ *, .is-moved .mascot-hint, .mascot:not(.is-moved) .mascot-reset {display: none}
+.mascot-message::after {
   content: "";
   position: absolute;
-  right: .32rem;
+  left: var(--tail);
   bottom: -.27rem;
   width: .45rem;
   height: .45rem;
-  transform: rotate(45deg);
+  transform: translateX(-50%) rotate(45deg);
   background: #fffaf7;
   border-right: 1px solid #dfc3cb;
   border-bottom: 1px solid #dfc3cb;
 }
+.mascot-message.below::after {top: -.27rem; bottom: auto; transform: translateX(-50%) rotate(225deg)}
 .screen-dialog {width: 53rem}
-.screen-dialog p {color: var(--muted)}
+.screen-dialog p {color: var(--muted); margin-top: 0}
 .screen-dialog img {height: auto; width: 100%; border-radius: .4rem; margin: 1rem 0}
 @container mast (max-width: 54rem) {
   #site-nav {gap: 1rem}
@@ -198,7 +227,7 @@ img {display: block; max-width: 100%}
   .display-caption {padding-inline: .2rem}
 }
 @media (max-width: 56.25em) {
-  .mascot {position: absolute; width: 3.4rem; right: 1rem; bottom: 1rem}
+  .mascot {width: clamp(44px, 6vw, 54px)}
   .mast-inner {height: 3.75rem; gap: .65rem}
   .mast:not(.nav-ready) {position: static}
   .mast:not(.nav-ready) .mast-inner {height: auto; min-height: 3.75rem; flex-wrap: wrap; padding-block: .5rem}
@@ -215,7 +244,7 @@ img {display: block; max-width: 100%}
   #site-nav a[aria-current]::after {display: none}
 }
 @media (max-width: 48.75em) {
-  .main-row {grid-template-columns: 1fr; gap: 2.2rem}
+  .main-row {grid-template-columns: minmax(0, 1fr); gap: 2.2rem}
   .gallery-grid {gap: .8rem}
   .display-caption {padding-inline: .5rem}
   .hero-copy {max-width: 60%}
@@ -232,9 +261,9 @@ img {display: block; max-width: 100%}
   .hero-shade {display: none}
   .hero-inner {display: block; width: calc(100% - 2rem)}
   .hero-copy {max-width: none; padding: .5rem 0 1.35rem}
-  .signature {margin: 0 3.25rem .3rem 0; color: #8b5369; font-size: .88rem}
+  .signature {margin: 0 0 .3rem; color: #8b5369; font-size: .88rem}
   .signature span {background: #b26f84; width: 1.5rem}
-  .hero h1 {margin-right: 3.25rem; font-size: min(2.85rem, 18vw); text-shadow: none}
+  .hero h1 {font-size: min(2.85rem, 18vw); text-shadow: none}
   .hero-intro {line-height: 1.75; margin: .5rem 0 1.03rem; color: #50474f}
   .hero-actions {--action-min-width: 6.4rem; gap: .45rem}
   .hero-action {font-size: .88rem; padding-inline: .25rem; border-color: #dfb5c4; box-shadow: inset 0 1px #fff9}
@@ -244,16 +273,12 @@ img {display: block; max-width: 100%}
   .display-caption {padding: .45rem .95rem}
   .main-row {padding-top: 1.65rem}
   .section-note {font-size: .91rem}
-  .screen-dialog {padding: 1.2rem}
-  .mascot {width: 2.7rem; top: calc((100vw - 16px) / 1.95 - 1rem); bottom: auto; right: .85rem}
 }
 @media (max-width: 22.25em) {
   .mast-inner {gap: .35rem}
   .bili-link {padding-inline: .45rem}
   .bili-link .icon {display: none}
   .brand {font-size: 1rem; gap: .3rem}
-  .signature, .hero h1 {margin-right: 0}
-  .mascot {width: min(2.7rem, 14vw); top: calc((100vw - 16px) / 1.95); transform: translateY(-92%)}
 }
 @media (max-width: 19em) {
   .mast-inner {width: calc(100% - 1rem)}
@@ -270,6 +295,11 @@ img {display: block; max-width: 100%}
   .menu-toggle:not([hidden]), .bili-link {width: 2.25rem; height: 2.25rem}
   .signature {letter-spacing: .05em}
   .signature span {display: none}
+}
+@media (max-width: 13em) {
+  .section-heading {gap: .28rem}
+  .section-heading h2 {font-size: 1.15rem; white-space: normal}
+  .heading-line {display: none}
 }
 @media (prefers-reduced-motion: reduce) {
   html {scroll-behavior: auto}

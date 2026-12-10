@@ -2,6 +2,8 @@
 
 import argparse
 import re
+import time
+import zlib
 from base64 import b64decode
 from collections import Counter
 from html import unescape
@@ -126,30 +128,91 @@ class Page(HTMLParser):
                 self.resource(value.strip(), css.name)
 
 
-def probe(url):
-    """Read status and headers only. Some Steam pages return 404 for HEAD."""
-    for _ in range(5):
-        target = urlsplit(url)
-        if target.scheme != "https" or target.netloc not in HOSTS:
-            return "host outside the approved list"
-        path = target._replace(scheme="", netloc="", fragment="").geturl() or "/"
-        for method in ("HEAD", "GET"):
+TITLE_LIMIT = 64 * 1024
+REQUEST_INTERVAL = 1.5
+CHALLENGE = re.compile(
+    r"验证码|人机验证|安全验证|访问受限|请求过于频繁|captcha|just a moment|"
+    r"too many requests|access denied|verify you are human|steam community\s*::\s*error", re.I,
+)
+MISSING = re.compile(
+    r"^(?:404[\s:：-]*)?(?:page not found|页面不存在|视频已删除|稿件已删除|内容已被删除)"
+    r"(?:\s*[-_·|—].*)?$", re.I,
+)
+
+
+def classify(status, prefix):
+    """Match page titles only: normal pages may contain login or error text in scripts."""
+    # Some hosts return gzip even when identity was requested. Bound decompressed bytes too.
+    if prefix.startswith(b"\x1f\x8b"):
+        prefix = zlib.decompressobj(16 + zlib.MAX_WBITS).decompress(prefix, TITLE_LIMIT)
+    title = re.search(r"<title\b[^>]*>(.*?)</title\s*>", prefix.decode("utf-8", "replace"), re.I | re.S)
+    title = " ".join(unescape(title[1]).split()) if title else ""
+    if CHALLENGE.search(title):
+        return "review", "验证、限流或平台错误页"
+    if status in (404, 410):
+        return "missing", f"HTTP {status}"
+    if not 200 <= status < 300:
+        return "review", f"HTTP {status}"
+    if not title:
+        return "review", "未读到网页标题"
+    if MISSING.fullmatch(title):
+        return "missing", "网页标题明确提示内容已失效"
+    return "ok", ""
+
+
+class LinkChecker:
+    def __init__(self):
+        self.next_request = {}
+        self.limited = set()
+
+    def follow(self, url):
+        seen = set()
+        for _ in range(5):
+            target = urlsplit(url)
+            if target.scheme != "https" or target.netloc not in HOSTS:
+                return "review", "非 HTTPS 或域名未获允许"
+            if url in seen:
+                return "review", "循环跳转"
+            if seen and (target.path in ("", "/") or re.search(r"/(login|signin|captcha)(/|$)", target.path, re.I)):
+                return "review", "跳转至首页、登录或验证页"
+            seen.add(url)
+            # Share the rate limit between subdomains of each approved service.
+            platform = ".".join(target.hostname.split(".")[-2:])
+            if platform in self.limited:
+                return "review", "该平台已限流，本次跳过"
+            delay = self.next_request.get(platform, 0) - time.monotonic()
+            if delay > 0:
+                time.sleep(delay)
+            self.next_request[platform] = time.monotonic() + REQUEST_INTERVAL
+            path = target._replace(scheme="", netloc="", fragment="").geturl() or "/"
             connection = HTTPSConnection(target.hostname, timeout=8)
             try:
-                connection.request(method, path, headers={"User-Agent": "ChalySiteLinkCheck/1.0"})
-                response = connection.getresponse()
-                status, location = response.status, response.getheader("Location")
-                response.close()
-            except (OSError, HTTPException, UnicodeError) as exc:
-                return type(exc).__name__
+                # HEAD misses verification pages and some hosts reject it. Limit GET to a prefix.
+                connection.request("GET", path, headers={"User-Agent": "ChalySiteLinkCheck/1.0"})
+                with connection.getresponse() as response:
+                    location = response.getheader("Location")
+                    if response.status in (301, 302, 303, 307, 308) and location:
+                        url = urldefrag(urljoin(url, location)).url
+                        continue
+                    if response.status == 429:
+                        self.limited.add(platform)
+                    inspect_title = response.status in (404, 410) or 200 <= response.status < 300
+                    return classify(response.status, response.read(TITLE_LIMIT) if inspect_title else b"")
             finally:
                 connection.close()
-            if status not in (404, 405, 410, 501):
-                break
-        if not (300 <= status < 400 and location):
-            return status
-        url = urljoin(url, location)
-    return "too many redirects"
+        return "review", "跳转次数过多"
+
+    def probe(self, url):
+        try:
+            result, reason = self.follow(url)
+            if result == "missing":
+                # Repeat the original URL, including redirects, before failing the check.
+                result, reason = self.follow(url)
+                if result == "ok":
+                    return "review", "两次检查结果不同"
+            return result, reason
+        except (OSError, HTTPException, ValueError, zlib.error) as exc:
+            return "review", type(exc).__name__
 
 
 def main():
@@ -159,12 +222,16 @@ def main():
     page = Page()
     page.check((ROOT / "index.html").read_text(encoding="utf-8"))
     if args.links and not page.errors:
+        checker = LinkChecker()
+        totals = Counter()
         for url in sorted(page.links):
-            result = probe(url)
-            if result in (404, 410):
-                page.errors.append(f"broken link ({result}): {url}")
-            elif not isinstance(result, int) or not 200 <= result < 300:
-                print(f"Warning: unverified ({result}): {url}")
+            result, reason = checker.probe(url)
+            totals[result] += 1
+            if result == "missing":
+                page.errors.append(f"确认失效（{reason}） {url}")
+            elif result == "review":
+                print(f"待复查（{reason}） {url}", flush=True)
+        print(f"外链检查　正常 {totals['ok']}，待复查 {totals['review']}，确认失效 {totals['missing']}")
     for error in page.errors:
         print(f"Error: {error}")
     print(f"{len(page.ids)} IDs, {len(page.links)} external URLs, {len(page.errors)} errors")

@@ -15,9 +15,17 @@ const biliLink = mast.querySelector(".bili-link");
 const navigation = Array.from(menu.querySelectorAll("a"));
 const destinations = navigation.map(link => document.querySelector(link.hash));
 const contactSection = document.getElementById("contact");
+const tvExhibit = document.querySelector(".tv-exhibit");
 let preferredSection = location.hash.slice(1);
 let currentSection;
 let pinnedAtEnd;
+let viewWidth = window.innerWidth;
+let landscape = viewWidth > window.innerHeight;
+let readingPosition;
+
+function anchorInset() {
+  return parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || mast.offsetHeight;
+}
 
 function setMenu(open) {
   menu.classList.toggle("is-open", open);
@@ -34,12 +42,11 @@ function markSection(id) {
   }
 }
 
-function updateNavigation() {
+function selectSection() {
   if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 3) {
     // Several anchors can share the same final scroll position on tall screens.
     const requested = destinations.find(section => section.id === preferredSection);
-    const anchorInset = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || mast.offsetHeight;
-    pinnedAtEnd = requested?.getBoundingClientRect().top >= anchorInset - 3 ? requested.id : null;
+    pinnedAtEnd = requested?.getBoundingClientRect().top >= anchorInset() - 3 ? requested.id : null;
     markSection(pinnedAtEnd || destinations.at(-1).id);
     return;
   }
@@ -65,6 +72,20 @@ function updateNavigation() {
     }
   }
   markSection(selected.id);
+}
+
+function updateNavigation() {
+  // A scroll event can precede resize. Keep the last position from the old layout.
+  if (window.innerWidth !== viewWidth) return;
+  selectSection();
+  const inset = anchorInset();
+  let section = document.getElementById(currentSection);
+  // The TV has no navigation entry, but occupies its own row in both layouts.
+  if ((section.id === "showcase" || section.id === "workbench") && tvExhibit.getBoundingClientRect().top <= inset) {
+    section = tvExhibit;
+  }
+  const { top, height } = section.getBoundingClientRect();
+  readingPosition = window.scrollY > 0 && { section, progress: Math.min(1, Math.max(0, (inset - top) / height)) };
 }
 
 function isPlainClick(event) {
@@ -117,7 +138,18 @@ function syncMenuLayout() {
 
 window.addEventListener("scroll", updateNavigation, { passive: true });
 window.addEventListener("resize", () => {
+  const rotated = viewWidth !== window.innerWidth && landscape !== (window.innerWidth > window.innerHeight);
+  viewWidth = window.innerWidth;
+  landscape = viewWidth > window.innerHeight;
   syncMenuLayout();
+  if (rotated && readingPosition && !document.querySelector("dialog[open]")) {
+    const { section, progress } = readingPosition;
+    const { top, height } = section.getBoundingClientRect();
+    // A manually scrolled section can differ from the last hash in the URL.
+    preferredSection = section.id;
+    pinnedAtEnd = null;
+    window.scrollTo({ top: window.scrollY + top + progress * height - anchorInset(), behavior: "instant" });
+  }
   updateNavigation();
 });
 mast.classList.add("nav-ready");
@@ -126,10 +158,11 @@ syncMenuLayout();
 updateNavigation();
 
 const mascot = document.querySelector(".mascot");
+const mascotButton = mascot.querySelector(".mascot-button");
+const mascotReset = mascot.querySelector(".mascot-reset");
+const message = mascot.querySelector(".mascot-message");
 const speech = mascot.querySelector(".mascot-bubble");
-const mascotToggle = document.querySelector(".mascot-toggle");
 const wink = mascot.querySelector(".mascot-wink");
-const mascotSetting = "chaly27-site:mascot-hidden";
 const replies = [
   "路过就坐会儿 ( ´ ▽ ` )ﾉ",
   "有空一起打局求生？",
@@ -152,46 +185,130 @@ function nextReply() {
 }
 
 function loadWink() {
-  if (!mascot.hidden && !wink.hasAttribute("src")) wink.src = wink.dataset.src;
+  if (!wink.hasAttribute("src")) wink.src = wink.dataset.src;
 }
 
-function setMascotHidden(hidden) {
-  mascot.hidden = hidden;
-  if (mascotToggle) {
-    mascotToggle.textContent = hidden ? "显示看板娘" : "收起看板娘";
-    mascotToggle.setAttribute("aria-expanded", String(!hidden));
-  }
-  if (hidden) speech.textContent = "";
-  else if (document.readyState === "complete") loadWink();
-}
-
-window.addEventListener("load", loadWink, { once: true });
+mascot.hidden = false;
 wink.addEventListener("load", () => mascot.classList.add("wink-ready"));
-if (wink.naturalWidth) mascot.classList.add("wink-ready");
-if (mascotToggle) {
-  let hiddenByChoice = false;
-  try {
-    hiddenByChoice = localStorage.getItem(mascotSetting) === "1";
-  } catch { /* Storage may be disabled in private browsing. */ }
-  setMascotHidden(hiddenByChoice);
-  mascotToggle.hidden = false;
-  mascotToggle.addEventListener("click", () => {
-    setMascotHidden(!mascot.hidden);
-    try {
-      localStorage.setItem(mascotSetting, mascot.hidden ? "1" : "0");
-    } catch { /* The control still works for the current page. */ }
-  });
-} else {
-  setMascotHidden(false);
+if (document.readyState === "complete") loadWink();
+else window.addEventListener("load", loadWink, { once: true });
+
+function clearReply() {
+  clearTimeout(speechTimer);
+  speech.textContent = "";
 }
-mascot.querySelector("button").addEventListener("click", () => {
+
+function positionReply() {
+  const rect = mascot.getBoundingClientRect();
+  const center = rect.left + rect.width / 2;
+  const { clientWidth, clientHeight } = document.documentElement;
+  message.classList.remove("beside");
+  message.style.top = "";
+  const needed = message.offsetHeight + 14;
+  const below = rect.top - mast.offsetHeight < needed;
+  message.classList.toggle("below", below);
+  // In a short landscape viewport neither vertical direction may fit.
+  if (below && clientHeight - rect.bottom < needed) {
+    const right = center < clientWidth / 2;
+    message.classList.add("beside");
+    message.style.setProperty("--room", (right ? clientWidth - rect.right : rect.left) - 18 + "px");
+    message.style.left = (right ? rect.width + 10 : -message.offsetWidth - 10) + "px";
+    const top = Math.min(rect.top, clientHeight - message.offsetHeight - 8);
+    message.style.top = Math.max(mast.offsetHeight + 8, top) - rect.top + "px";
+    return;
+  }
+  const width = message.offsetWidth;
+  const left = Math.max(8, Math.min(center - width / 2, clientWidth - width - 8));
+  message.style.left = left - rect.left + "px";
+  message.style.setProperty("--tail", center - left + "px");
+}
+
+function moveMascot(left, top) {
+  const { width, height } = mascot.getBoundingClientRect();
+  const maxLeft = document.documentElement.clientWidth - width - 8;
+  const maxTop = document.documentElement.clientHeight - height - 8;
+  mascot.classList.add("is-moved");
+  mascot.style.left = Math.max(8, Math.min(left, maxLeft)) + "px";
+  mascot.style.top = Math.min(maxTop, Math.max(mast.offsetHeight + 8, top)) + "px";
+}
+
+function resetMascot() {
+  clearReply();
+  mascot.classList.remove("is-moved");
+  mascot.style.left = mascot.style.top = "";
+  mascotButton.focus({ preventScroll: true });
+}
+
+let drag;
+let suppressClick = false;
+mascotButton.addEventListener("pointerdown", event => {
+  if (!event.isPrimary || event.button !== 0 || drag) return;
+  const { left, top } = mascot.getBoundingClientRect();
+  drag = { id: event.pointerId, x: event.clientX, y: event.clientY, left, top, moved: false };
+  suppressClick = false;
+  mascotButton.setPointerCapture(event.pointerId);
+});
+mascotButton.addEventListener("pointermove", event => {
+  if (event.pointerId !== drag?.id) return;
+  const dx = event.clientX - drag.x;
+  const dy = event.clientY - drag.y;
+  if (!drag.moved) {
+    if (Math.hypot(dx, dy) < 6) return;
+    drag.moved = true;
+    clearReply();
+  }
+  moveMascot(drag.left + dx, drag.top + dy);
+});
+mascotButton.addEventListener("pointerup", event => {
+  if (event.pointerId !== drag?.id) return;
+  // A touch tap immediately after dragging may not generate a click.
+  suppressClick = drag.moved || event.pointerType === "touch";
+  if (!drag.moved && event.pointerType === "touch") showReply();
+  drag = null;
+});
+// Capture also ends on cancellation, e.g. when the OS interrupts a gesture.
+mascotButton.addEventListener("lostpointercapture", event => {
+  if (event.pointerId === drag?.id) drag = null;
+});
+mascotButton.addEventListener("keydown", event => {
+  if (event.altKey || event.ctrlKey || event.metaKey || drag) return;
+  if (event.key === "Home") {
+    event.preventDefault();
+    resetMascot();
+    return;
+  }
+  const step = { ArrowLeft: [-16, 0], ArrowRight: [16, 0], ArrowUp: [0, -16], ArrowDown: [0, 16] }[event.key];
+  if (!step) return;
+  event.preventDefault();
+  clearReply();
+  const { left, top } = mascot.getBoundingClientRect();
+  moveMascot(left + step[0], top + step[1]);
+});
+window.addEventListener("resize", () => {
+  if (mascot.classList.contains("is-moved")) {
+    const { left, top } = mascot.getBoundingClientRect();
+    moveMascot(left, top);
+  }
+  if (speech.textContent) positionReply();
+});
+mascotReset.addEventListener("click", resetMascot);
+message.addEventListener("click", event => {
+  if (!mascotReset.contains(event.target)) clearReply();
+});
+mascotReset.addEventListener("focus", () => clearTimeout(speechTimer));
+mascotReset.addEventListener("blur", () => { speechTimer = setTimeout(clearReply, 4500); });
+function showReply() {
   loadWink();
   clearTimeout(winkTimer);
   clearTimeout(speechTimer);
   mascot.classList.add("is-winking");
   speech.textContent = nextReply();
+  positionReply();
   winkTimer = setTimeout(() => mascot.classList.remove("is-winking"), 650);
-  speechTimer = setTimeout(() => { speech.textContent = ""; }, 4500);
+  speechTimer = setTimeout(clearReply, 4500);
+}
+mascotButton.addEventListener("click", event => {
+  if (!suppressClick || !event.detail) showReply();
 });
 
 const animePosters = document.getElementById("anime-posters");
@@ -279,7 +396,8 @@ for (const trigger of document.querySelectorAll("[data-dialog]")) {
     if (window.innerWidth === openedAt.width) {
       window.scrollTo({ top: openedAt.top, behavior: "instant" });
     } else {
-      trigger.scrollIntoView({ block: "nearest", behavior: "instant" });
+      // "nearest" can do nothing while history is still scrolling to the old layout.
+      trigger.scrollIntoView({ block: "center", behavior: "instant" });
     }
     trigger.focus({ preventScroll: true });
   });
