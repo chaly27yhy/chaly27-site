@@ -3,6 +3,7 @@ const { existsSync, readFileSync } = require("node:fs");
 const { resolve } = require("node:path");
 const { pathToFileURL } = require("node:url");
 const { chromium } = require("playwright-core");
+const { checkImageControls, checkImageRetry } = require("./preview-tests.cjs");
 
 const home = "https://local.test/chaly27-site/";
 const edge = "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe";
@@ -36,9 +37,58 @@ async function assertContactsHidden(page) {
   }), "Screenshot blocked because contacts are not fully hidden");
 }
 
+const mask = '.contact-value, a[href^="mailto:"] {visibility:hidden !important}';
 async function safeScreenshot(page, path) {
   await assertContactsHidden(page);
-  await page.screenshot({ path, style: '.contact-value, a[href^="mailto:"] {visibility:hidden !important}' });
+  await page.screenshot({ path, style: mask });
+}
+
+// Automated contrast checks often skip text over an illustration. Sample the
+// composited background under the actual text runs, without saving the crop.
+async function heroContrast(page) {
+  await assertContactsHidden(page);
+  await page.locator(".hero-art").evaluate(img => img.decode());
+  const clip = await page.locator(".hero-copy").boundingBox();
+  const png = await page.screenshot({ clip, scale: "css", style: mask + ".hero-copy {visibility:hidden !important}" });
+  const ratios = await page.evaluate(async data => {
+    const img = new Image();
+    img.src = "data:image/png;base64," + data;
+    await img.decode();
+    const canvas = document.createElement("canvas");
+    canvas.width = img.width;
+    canvas.height = img.height;
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(img, 0, 0);
+    const pixels = ctx.getImageData(0, 0, img.width, img.height).data;
+    const root = document.querySelector(".hero-copy").getBoundingClientRect();
+    const channel = v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
+    const lum = (r, g, b) => .2126 * channel(r / 255) + .7152 * channel(g / 255) + .0722 * channel(b / 255);
+    return [".signature", "h1", ".hero-intro"].map(selector => {
+      const el = document.querySelector(".hero-copy " + selector);
+      const ink = lum(...getComputedStyle(el).color.match(/[0-9]+/g).map(Number));
+      let minimum = Infinity;
+      const nodes = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      for (let text = nodes.nextNode(); text; text = nodes.nextNode()) {
+        const range = document.createRange();
+        range.selectNodeContents(text);
+        for (const rect of range.getClientRects()) {
+          for (let y = Math.ceil(rect.top - root.top); y < rect.bottom - root.top; y++) {
+            for (let x = Math.ceil(rect.left - root.left); x < rect.right - root.left; x++) {
+              const i = (y * img.width + x) * 4;
+              const bg = lum(pixels[i], pixels[i + 1], pixels[i + 2]);
+              minimum = Math.min(minimum, (Math.max(ink, bg) + .05) / (Math.min(ink, bg) + .05));
+            }
+          }
+        }
+      }
+      return [selector, minimum];
+    });
+  }, png.toString("base64"));
+  for (const [selector, ratio] of ratios) {
+    assert(Number.isFinite(ratio) && ratio >= (selector === "h1" ? 3 : 4.5),
+      selector + " contrast at " + page.viewportSize().width + "px was " + ratio);
+  }
+  return ratios;
 }
 
 async function navigate(page, id) {
@@ -100,7 +150,7 @@ async function contacts(page) {
   await assertContactsHidden(page);
 }
 
-async function previews(page) {
+async function previews(page, gestures = false) {
   await navigate(page, "workbench");
   for (const id of ["screen-dialog", "tv-dialog"]) {
     const trigger = page.locator('[data-dialog="' + id + '"]');
@@ -108,6 +158,7 @@ async function previews(page) {
     const top = await page.evaluate(() => scrollY);
     await trigger.click();
     assert(await page.locator("#" + id + "[open]").isVisible());
+    if (gestures) await checkImageControls(page, id, trigger);
     await page.goBack();
     await page.waitForFunction(() => !document.body.style.overflow && !document.querySelector("dialog[open]"));
     assert.equal(new URL(page.url()).hash, "#workbench");
@@ -115,6 +166,7 @@ async function previews(page) {
     assert(await trigger.evaluate(el => document.activeElement === el));
     await page.goForward();
     await page.locator("#" + id + "[open]").waitFor();
+    assert.equal(await page.locator("#" + id + ' [data-zoom="reset"]').textContent(), "100%");
     await page.keyboard.press("Escape");
     await page.waitForFunction(() => !document.body.style.overflow && !document.querySelector("dialog[open]"));
     assert(await trigger.evaluate(el => document.activeElement === el));
@@ -173,6 +225,113 @@ async function bubbleOverContact(page) {
   await button.tap();
   assert(await page.locator(".mascot-hint").isVisible(), "Keep showing the drag hint at the default position");
   await page.locator(".mascot-hint").tap();
+}
+
+async function automaticReplies(browser, touch) {
+  const viewport = touch ? { width: 390, height: 844 } : { width: 1366, height: 768 };
+  const page = await browser.newPage({ viewport, isMobile: touch, hasTouch: touch, reducedMotion: "reduce" });
+  page.setDefaultTimeout(5000);
+  await page.route("**/*", serveLocal);
+  const start = Date.now();
+  await page.clock.install({ time: new Date(start) });
+  await page.clock.pauseAt(new Date(start + 60000));
+  await page.goto(home);
+  const bubble = page.locator(".mascot-bubble");
+  const readAfter = async ms => {
+    await page.clock.runFor(ms);
+    return bubble.textContent();
+  };
+  // The virtual clock drives JS timers, but the browser still dispatches
+  // fragment navigation and scrolling on its own rendering frames.
+  const jump = id => page.evaluate(id => new Promise(resolve => {
+    const from = scrollY;
+    let scrolled = false;
+    const noteScroll = () => { scrolled = true; };
+    window.addEventListener("scroll", noteScroll, { once: true });
+    window.addEventListener("hashchange", () => {
+      window.removeEventListener("scroll", noteScroll);
+      if (scrolled || from === scrollY) resolve();
+      else window.addEventListener("scroll", () => resolve(), { once: true });
+    }, { once: true });
+    location.hash = id;
+  }), id);
+  const greet = async (id, pattern) => {
+    await jump(id);
+    assert.equal(await readAfter(1750), "", "No early greeting for " + id);
+    assert.match(await readAfter(550), pattern);
+    assert(await bubble.evaluate(el => {
+      const box = el.getBoundingClientRect();
+      const parent = el.parentElement.getBoundingClientRect();
+      return el.parentElement.classList.contains("is-automatic") && box.height > 0 &&
+        box.top >= parent.top && box.bottom <= parent.bottom && parent.left >= 0 &&
+        parent.right <= innerWidth && parent.bottom <= innerHeight;
+    }), "Keep the greeting within its bubble");
+  };
+  assert.equal(await readAfter(1850), "");
+  assert.match(await readAfter(250), /路过|我系茶理/);
+  assert.equal(await readAfter(4600), "", "Greeting should time out");
+  await jump("showcase");
+  assert.equal(await readAfter(1200), "");
+  await greet("music", /成都|钢琴/);
+  // Scroll without changing the hash. A skipped topic remains eligible.
+  const scrollToSection = id => page.evaluate(id => new Promise(resolve => {
+    window.addEventListener("scroll", () => resolve(), { once: true });
+    document.getElementById(id).scrollIntoView({ behavior: "instant" });
+  }), id);
+  await scrollToSection("showcase");
+  assert.equal(await readAfter(1000), "");
+  assert.match(await readAfter(1200), /车顶|68/);
+  await scrollToSection("music");
+  assert.equal(await readAfter(2500), "", "Do not repeat a greeting on return");
+  const button = page.locator(".mascot-button");
+  if (touch) await button.tap();
+  else await button.click();
+  assert.match(await bubble.textContent(), /成都|钢琴/);
+  assert(await page.locator(".mascot-hint").isVisible());
+  await bubble.click();
+  await greet("workbench", /薄荷|断了网/);
+  await greet("tv", /小电视|香草/);
+  await greet("games-title", /求生/);
+  await greet("clips-title", /手游|摸鱼/);
+  await greet("anime-title", /海王星|约战/);
+  await greet("journal", /茶茶/);
+  await greet("contact", /找我|复制/);
+  await assertContactsHidden(page);
+  assert(await page.evaluate(() => [...document.querySelectorAll(".contact-list button")].every(btn => {
+    const r = btn.getBoundingClientRect();
+    return btn.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+  })), "Leave contact controls reachable");
+  if (touch) {
+    await page.goto(home + "?menu");
+    const menu = page.locator(".menu-toggle");
+    await menu.tap();
+    assert.equal(await readAfter(2400), "", "Do not interrupt the open menu");
+    await menu.tap();
+    assert.match(await readAfter(2300), /路过|我系茶理/);
+    await bubble.tap();
+    await jump("music");
+    await button.tap();
+    assert.match(await bubble.textContent(), /成都|钢琴/);
+    await bubble.tap();
+    assert.equal(await readAfter(2400), "", "An early tap should replace the automatic greeting");
+    const session = await page.context().newCDPSession(page);
+    for (const [width, height, standard] of [[568, 320, 16], [320, 568, 24], [390, 844, 32]]) {
+      await session.send("Page.setFontSizes", { fontSizes: { standard } });
+      await page.setViewportSize({ width, height });
+      await page.goto(home + "?width=" + width);
+      await jump("contact");
+      assert.match(await readAfter(2300), /找我/);
+      await assertContactsHidden(page);
+      assert(await page.evaluate(() => {
+        const boxes = [".mascot-button", ".mascot-message"].map(s => document.querySelector(s).getBoundingClientRect());
+        const buttons = [...document.querySelectorAll(".contact-list button")].map(el => el.getBoundingClientRect());
+        return boxes.every(box => box.left >= 0 && box.right <= innerWidth &&
+          box.top >= document.querySelector(".mast").offsetHeight && box.bottom <= innerHeight &&
+          buttons.every(r => box.bottom <= r.top || box.top >= r.bottom || box.right <= r.left || box.left >= r.right));
+      }), "Keep both mascot and greeting clear of contact buttons at " + width);
+    }
+  }
+  await page.close();
 }
 
 async function moveMascot(page, touch) {
@@ -306,6 +465,117 @@ async function readingPosition(browser) {
   console.log("Deep links, smooth scrolling and orientation changes OK");
 }
 
+async function readingCards(browser) {
+  const page = await browser.newPage({ isMobile: true, hasTouch: true, reducedMotion: "reduce" });
+  page.setDefaultTimeout(5000);
+  await page.route("**/*", serveLocal);
+  const settle = () => page.evaluate(() => new Promise(resolve =>
+    requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+  const atReadingLine = selector => page.waitForFunction(selector => {
+    const { top } = document.querySelector(selector).getBoundingClientRect();
+    const inset = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
+    return Math.abs(top - inset) <= 2 &&
+      document.querySelector("#site-nav [aria-current]")?.hash === "#interests";
+  }, selector);
+  for (const [width, height] of [[430, 932], [440, 956]]) {
+    await page.setViewportSize({ width, height });
+    // Leave an unrelated hash behind, then scroll manually to a card.
+    await page.goto(home + "?width=" + width + "#journal");
+    const items = [[".interests-games li:nth-child(5)"], [".interests-clips li:nth-child(2)"],
+      ["#anime-title"], ["#anime-posters li:first-child"]];
+    if (await page.locator(".anime-more").isVisible()) {
+      // Posters 7 and 9 share a portrait row. Move away and back so this
+      // actually scrolls, while keyboard focus remains on the ninth poster.
+      items.push(["#anime-posters li:nth-child(9)", true], ["#anime-posters li:first-child"],
+        ["#anime-posters li:nth-child(7)"]);
+    }
+    for (const [selector, expand] of items) {
+      if (expand) await page.locator(".anime-more").tap();
+      else await page.locator(selector).evaluate(item => item.scrollIntoView({ block: "start" }));
+      await settle();
+      if (!expand) await atReadingLine(selector);
+      for (const viewport of [{ width: height, height: width }, { width, height }]) {
+        await page.setViewportSize(viewport);
+        await settle();
+        await atReadingLine(selector);
+      }
+    }
+  }
+  await page.close();
+  console.log("Cards stay in view across one- and two-column layouts OK");
+}
+
+async function shortcuts(page) {
+  assert(await page.evaluate(() => {
+    const links = [...document.querySelectorAll("#site-nav a")].slice(1);
+    const actions = [...document.querySelectorAll(".hero-action")];
+    return links.length === actions.length && links.every((a, i) => actions[i].hash === a.hash) &&
+      document.querySelectorAll('a[href="#journal"]').length === 2 &&
+      [...document.querySelectorAll('a[href="#journal"], #journal-title')].every(x => x.textContent.trim() === "以前的茶茶") &&
+      document.querySelector(".work-project").href === document.querySelector(".screen-dialog > a").href;
+  }));
+  const button = page.locator(".mascot-button");
+  const bubble = page.locator(".mascot-bubble");
+  for (const [id, expected] of [
+    ["workbench", /薄荷|断了网/], ["tv", /小电视|香草/], ["music", /成都|钢琴/],
+    ["games-title", /求生/], ["clips-title", /手游|摸鱼/], ["anime-title", /海王星|约战/],
+    ["journal", /茶茶/], ["contact", /找我|复制/]
+  ]) {
+    if (id.endsWith("-title")) {
+      await navigate(page, "interests");
+      await page.locator('.interests-nav a[href="#' + id + '"]').click();
+      await page.waitForFunction(id => document.activeElement.id === id &&
+        document.querySelector("#site-nav [aria-current]")?.hash === "#interests", id);
+    } else if (id === "tv") {
+      await page.goto(home + "#tv");
+    } else {
+      await navigate(page, id);
+    }
+    await page.waitForFunction(id => {
+      const target = document.getElementById(id).getBoundingClientRect();
+      return target.top >= document.querySelector(".mast").offsetHeight - 1 && target.top < innerHeight;
+    }, id);
+    assert.equal(await bubble.textContent(), "", "Do not greet before the visitor settles on a section");
+    await button.click();
+    assert.match(await bubble.textContent(), expected);
+    assert(await page.locator(".mascot-hint").isVisible());
+    await bubble.click();
+  }
+  await page.goto(home + "#tv");
+  await page.evaluate(() => Object.defineProperty(navigator, "clipboard", {
+    value: { writeText: async text => { window.shareTest = text; } }, configurable: true
+  }));
+  await page.locator(".tv-permalink").click();
+  assert(await page.evaluate(() => window.shareTest === document.querySelector('link[rel="canonical"]').href + "#tv"));
+  await page.evaluate(() => { navigator.clipboard.writeText = async () => { throw Error("Denied"); }; });
+  await page.locator(".tv-permalink").click();
+  assert(await page.locator(".tv-link-status input").evaluate(el =>
+    el.value === window.shareTest && el.selectionStart === 0 && el.selectionEnd === el.value.length));
+}
+
+async function responsiveAssets(browser) {
+  for (const density of [1, 2, 3]) {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: density });
+    page.setDefaultTimeout(6000);
+    await page.route("**/*", serveLocal);
+    await page.goto(home);
+    assert(await page.evaluate(async density => {
+      const images = [...document.querySelectorAll(".showcase-voices img, .ch-record img")];
+      images.forEach(img => { img.loading = "eager"; });
+      await Promise.all(images.map(img => img.decode()));
+      return images.length === 5 && images.every(img => img.currentSrc.endsWith("-" + density + "x.webp"));
+    }, density), "Expected matching thumbnail density " + density);
+    if (density === 1) {
+      for (const width of [390, 581, 600, 768, 781, 844, 932, 1025, 1366, 1920]) {
+        await page.setViewportSize({ width, height: 800 });
+        await heroContrast(page);
+      }
+    }
+    await page.close();
+  }
+  console.log("Thumbnail densities and hero text contrast OK");
+}
+
 async function largeText(browser) {
   const page = await browser.newPage({ reducedMotion: "reduce" });
   await page.route("**/*", serveLocal);
@@ -334,6 +604,19 @@ async function largeText(browser) {
   await animeList(page);
   await previews(page);
   await page.setViewportSize({ width: 568, height: 320 });
+  const tv = page.locator(".tv-print");
+  await tv.evaluate(el => el.scrollIntoView({ block: "center" }));
+  await tv.click();
+  await page.locator("#tv-dialog .preview-image").waitFor();
+  assert(await page.locator("#tv-dialog").evaluate(dialog => {
+    const bounds = dialog.getBoundingClientRect();
+    const head = dialog.querySelector(".dialog-head").getBoundingClientRect();
+    const image = dialog.querySelector(".preview-image").getBoundingClientRect();
+    return head.height < bounds.height / 2 && image.bottom <= bounds.bottom &&
+      dialog.scrollWidth <= dialog.clientWidth + 1;
+  }), "Large landscape text should leave room for the TV image");
+  await page.keyboard.press("Escape");
+  await page.waitForFunction(() => !document.body.style.overflow);
   const button = page.locator(".mascot-button");
   await button.press("ArrowUp");
   await button.press("Enter");
@@ -388,7 +671,8 @@ async function main() {
         await page.waitForFunction(() => document.querySelector("#site-nav [aria-current]")?.hash === "#contact");
         await navigate(page, "journal");
       }
-      if ([390,640,1366].includes(width)) await previews(page);
+      if ([390,1366].includes(width)) await shortcuts(page);
+      if ([390,640,1366].includes(width)) await previews(page, true);
       if ([390,1366].includes(width)) {
         await navigate(page, "contact");
         await safeScreenshot(page, "test-results/contact-" + width + ".png");
@@ -403,12 +687,28 @@ async function main() {
     }
     await largeText(browser);
     await readingPosition(browser);
+    await readingCards(browser);
+    await automaticReplies(browser, true);
+    await automaticReplies(browser, false);
+    console.log("Idle greetings and repeat visits OK");
+    await responsiveAssets(browser);
+    const retryPage = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
+    retryPage.setDefaultTimeout(6000);
+    await retryPage.route("**/*", serveLocal);
+    await retryPage.goto(home);
+    await checkImageRetry(retryPage, home, serveLocal);
+    await retryPage.close();
     assert.deepEqual(errors, []);
     const plain = await browser.newPage({ javaScriptEnabled: false });
     await plain.goto(pathToFileURL(resolve(__dirname, "../index.html")).href);
     assert.equal(await plain.locator("#anime-posters li[hidden], a[href^='mailto:']").count(), 0);
     assert(await plain.locator(".contact-list").isHidden());
     assert(await plain.locator(".contact-social a").first().isVisible());
+    assert.equal(await plain.locator(".interests-nav a").count(), 3);
+    assert(await plain.evaluate(() => [...document.querySelectorAll("[data-count]")].every(el =>
+      Number(el.textContent) === document.querySelectorAll(".interests-" +
+        (el.dataset.count === "anime" ? "posters" : el.dataset.count) + " li").length)));
+    assert(await plain.locator(".work-project").isVisible());
   } finally {
     await browser.close();
   }

@@ -1,6 +1,28 @@
 .interests {
   padding-top: clamp(2.75rem, 6vw, 5.25rem);
 }
+.interests-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem .6rem;
+  margin: -.35rem 0 1.3rem;
+}
+.interests-nav a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .35rem;
+  min-height: 2.75rem;
+  padding: .35rem .85rem;
+  background: #fffafb;
+  border: 1px solid #dfc8d0;
+  border-radius: 2rem;
+  font-size: .9rem;
+  color: var(--story-wine);
+  font-weight: 600;
+}
+.interests-nav a:is(:hover, :focus-visible) {background: #f9e8ee}
+.interests-nav span {font-size: .85em; font-variant-numeric: tabular-nums}
 .interests-columns {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
@@ -106,10 +128,13 @@
   .interests-columns {grid-template-columns: 1fr; gap: 2rem}
 }
 @media (max-width: 40rem) {
+  .interests-nav {gap: .45rem; margin-bottom: 1.1rem}
+  .interests-nav a {font-size: .84rem; padding-inline: .6rem}
   .interests ul.interests-games {grid-template-columns: repeat(2, minmax(0, 1fr))}
   .interests-posters {grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.15rem .85rem}
 }
 @media (max-width: 22rem) {
+  .interests-nav a {padding-inline: .45rem; gap: .2rem}
   .interests-posters {grid-template-columns: repeat(2, minmax(0, 1fr))}
 }
 @media (max-width: 13em) {

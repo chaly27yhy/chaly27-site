@@ -21,8 +21,7 @@
   background: radial-gradient(ellipse at 48% 55%, #584958, #302d39 83%);
   cursor: zoom-in;
 }
-.tv-print img, .tv-dialog img { width: 100%; height: auto; }
-.tv-print img { max-width: 10.75rem; border-radius: .2rem; box-shadow: 0 .2rem .7rem #1b16294d; }
+.tv-print img { width: 100%; height: auto; max-width: 10.75rem; border-radius: .2rem; box-shadow: 0 .2rem .7rem #1b16294d; }
 .tv-caption { padding: .65rem clamp(.65rem, 2vw, 1.8rem) .65rem 0; }
 .tv-zoom {
   position: absolute;
@@ -40,12 +39,12 @@
 .tv-caption h2 { margin: .15rem 0 .3rem; font: 700 clamp(1.35rem, 2.15vw, 2rem)/1.45 var(--cjk-serif); }
 .tv-caption p { margin: 0; color: var(--muted); }
 .tv-caption .tv-medium { color: var(--rose); font-size: .83rem; font-weight: 650; }
-.tv-caption a { display: inline-flex; align-items: center; min-height: 2.75rem; margin-top: .35rem; color: #83435c; font-size: .91rem; text-decoration: underline; text-decoration-color: #c8a0af; text-underline-offset: .24em; }
+.tv-links { display: flex; flex-wrap: wrap; column-gap: 1.2rem; margin-top: .35rem; }
+.tv-caption a { display: inline-flex; align-items: center; min-height: 2.75rem; color: #83435c; font-size: .91rem; text-decoration: underline; text-decoration-color: #c8a0af; text-underline-offset: .24em; }
+.tv-link-status { display: block; font-size: .85rem; color: var(--muted); overflow-wrap: anywhere; }
+.tv-link-status input { display: block; width: 100%; min-width: 0; font: inherit; padding: .45rem; color: var(--ink); border: 1px solid #ca95a8; border-radius: .35rem; }
 .tv-caption a:hover { text-decoration-color: currentColor; }
 .tv-print:is(:hover, :focus-visible) .tv-zoom { background: #fff9fb; color: #492d3a; }
-.tv-dialog { width: min(35rem, calc(100vw - 2rem)); }
-.tv-dialog img { max-width: 486px; max-height: 64dvh; object-fit: contain; margin-inline: auto; }
-.tv-dialog p { margin: .7rem 0 0; text-align: center; color: var(--muted); font-size: .88rem; }
 @media (max-width: 37.5em) {
   .tv-display { grid-template-columns: minmax(6.8rem, 34%) minmax(0, 1fr); gap: .9rem; padding: .5rem; }
   .tv-caption { padding-block: .45rem; }

@@ -58,6 +58,9 @@ for (const kind of ["games", "clips", "anime"]) {
   });
   const before = output.slice(0, start.index + start[0].length);
   output = before + newline + cards.join(newline) + newline + output.slice(end.index);
+  const counter = new RegExp(`<span data-count="${kind}">[0-9]+</span>`, "g");
+  if (output.match(counter)?.length !== 1) throw new Error(`请检查 ${kind} 的直达链接数量标记`);
+  output = output.replace(counter, `<span data-count="${kind}">${items.length}</span>`);
 }
 
 // Keep one file per asset. Ignore checkout line endings when computing cache keys.
