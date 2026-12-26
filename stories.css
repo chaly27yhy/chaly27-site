@@ -48,6 +48,7 @@
 .ch-tool-meta small { font-size: .73rem; font-weight: 600; color: #725a65; border: 1px solid #dac6cc; background: #fbf3f4; padding: .07rem .38rem; border-radius: .25rem; }
 .ch-tool-copy h3 { margin: .35rem 0 .22rem; font-family: var(--cjk-serif); font-size: clamp(1.1rem, 1.5vw, 1.35rem); line-height: 1.4; color: var(--story-ink); }
 .ch-tool-copy p { margin: 0; color: var(--story-muted); font-size: .92rem; line-height: 1.7; text-wrap: pretty; }
+.ch-tool-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
 .ch-tool-link {
   display: inline-flex;
   align-items: center;
@@ -66,7 +67,13 @@
   white-space: nowrap;
   overflow-wrap: anywhere;
 }
-.ch-tool-link:hover { background: #f9e5eb; border-color: #b78598; color: var(--rose); }
+.ch-tool-link-primary {
+  background: var(--story-wine);
+  border-color: var(--story-wine);
+  color: #fff;
+}
+.ch-tool-link-primary:hover { background: #6b3349; border-color: #6b3349; color: #fff; }
+.ch-tool-link:not(.ch-tool-link-primary):hover { background: #f9e5eb; border-color: #b78598; color: var(--rose); }
 .ch-tool-link:focus-visible { outline: 3px solid #98536b; outline-offset: 3px; }
 .ch-journal { padding-block: clamp(2.75rem, 6vw, 5.25rem); }
 
