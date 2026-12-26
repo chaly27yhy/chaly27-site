@@ -1,4 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://chaly27yhy.github.io/chaly27-site/</loc></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>https://chaly27yhy.github.io/chaly27-site/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://chaly27yhy.github.io/chaly27-site/assets/web/share-garden.jpg</image:loc>
+      <image:title>茶理的小站 · 茶理chaly (chaly27)</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://chaly27yhy.github.io/chaly27-site/assets/web/assistant-cover.webp</image:loc>
+      <image:title>《异环》离线资料问答助手</image:title>
+    </image:image>
+  </url>
 </urlset>
