@@ -13,6 +13,8 @@ from pathlib import Path
 from urllib.parse import unquote, urldefrag, urljoin, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
+SITE_PATH = "/chaly27-site/"
+SITEMAP = "Sitemap: https://chaly27yhy.github.io/chaly27-site/sitemap.xml"
 VOID = set("area base br col embed hr img input link meta param source track wbr".split())
 # Only probe known public destinations, including on redirects.
 HOSTS = {
@@ -35,15 +37,27 @@ def contact_pattern():
 
 
 class Page(HTMLParser):
-    def __init__(self):
+    def __init__(self, filename="index.html", *, home_ids=()):
         super().__init__()
+        self.filename = filename
+        self.home_ids = home_ids
         self.stack, self.refs, self.errors = [], [], []
         self.ids, self.links = set(), set()
         self.counts = Counter()
         self.canonical = self.share_image = ""
 
     def resource(self, value, source):
+        # Pages serves the 404 document at the missing URL, at any nesting depth.
+        if self.filename == "404.html" and not value.startswith(SITE_PATH):
+            self.errors.append(f"{source}: expected a path under {SITE_PATH}")
+            return
         url = urlsplit(value)
+        if self.filename == "404.html":
+            url = url._replace(path=url.path.removeprefix(SITE_PATH))
+            if not url.path:
+                if url.fragment and unquote(url.fragment) not in self.home_ids:
+                    self.errors.append(f"{source}: missing homepage id {url.fragment!r}")
+                return
         if url.scheme or url.netloc:
             return
         path = Path(unquote(url.path))
@@ -60,14 +74,14 @@ class Page(HTMLParser):
             self.refs.append((source, unquote(url.fragment)))
 
     def handle_starttag(self, tag, attrs):
-        source = f"index.html:{self.getpos()[0]}"
+        source = f"{self.filename}:{self.getpos()[0]}"
         self.counts[tag] += 1
         if tag not in VOID:
             self.stack.append((tag, source))
         fields = dict(attrs)
         if "id" in fields:
             key = fields["id"]
-            if not key or key in self.ids:
+            if not key or key in self.ids or (self.filename == "404.html" and not key.strip()):
                 self.errors.append(f"{source}: duplicate or empty id {key!r}")
             self.ids.add(key)
         for name, value in attrs:
@@ -95,7 +109,7 @@ class Page(HTMLParser):
 
     def handle_endtag(self, tag):
         if not self.stack or self.stack[-1][0] != tag:
-            self.errors.append(f"index.html:{self.getpos()[0]}: unexpected </{tag}>")
+            self.errors.append(f"{self.filename}:{self.getpos()[0]}: unexpected </{tag}>")
         else:
             self.stack.pop()
 
@@ -108,24 +122,46 @@ class Page(HTMLParser):
             return
         for number, line in enumerate(html.splitlines(), 1):
             if protected.search(unquote(unescape(line))):
-                self.errors.append(f"index.html:{number}: configured contact exposed")
+                self.errors.append(f"{self.filename}:{number}: configured contact exposed")
         if self.errors:
             return
         self.feed(html)
         self.close()
         for tag in ("html", "head", "title", "body", "h1"):
             if self.counts[tag] != 1:
-                self.errors.append(f"index.html: expected one <{tag}>, got {self.counts[tag]}")
+                self.errors.append(f"{self.filename}: expected one <{tag}>, got {self.counts[tag]}")
         for tag, source in self.stack:
             self.errors.append(f"{source}: unclosed <{tag}>")
         for source, key in self.refs:
             if key not in self.ids:
                 self.errors.append(f"{source}: missing id {key!r}")
+        if self.filename == "404.html":
+            self.check_css(html, self.filename)
+            return
         if self.canonical and self.share_image.startswith(self.canonical):
             self.resource(self.share_image.removeprefix(self.canonical), "og:image")
         for css in ROOT.glob("*.css"):
-            for value in re.findall(r"""url\(\s*['"]?([^'")]+)""", css.read_text(encoding="utf-8")):
-                self.resource(value.strip(), css.name)
+            self.check_css(css.read_text(encoding="utf-8"), css.name)
+
+    def check_css(self, text, source):
+        for value in re.findall(r"""url\(\s*['"]?([^'")]+)""", text):
+            self.resource(value.strip(), source)
+
+
+def check_support_files(page):
+    not_found = ROOT / "404.html"
+    if not_found.is_file():
+        error_page = Page(not_found.name, home_ids=page.ids)
+        error_page.check(not_found.read_text(encoding="utf-8"))
+        page.errors.extend(error_page.errors)
+    else:
+        page.errors.append("404.html: missing file")
+
+    robots = ROOT / "robots.txt"
+    if not robots.is_file():
+        page.errors.append("robots.txt: missing file")
+    elif SITEMAP not in robots.read_text(encoding="utf-8").splitlines():
+        page.errors.append(f"robots.txt: expected {SITEMAP}")
 
 
 TITLE_LIMIT = 64 * 1024
@@ -221,6 +257,7 @@ def main():
     args = parser.parse_args()
     page = Page()
     page.check((ROOT / "index.html").read_text(encoding="utf-8"))
+    check_support_files(page)
     if args.links and not page.errors:
         checker = LinkChecker()
         totals = Counter()

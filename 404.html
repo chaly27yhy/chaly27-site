@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>404 · 找不到这页了｜茶理的小站</title>
+  <link rel="icon" href="/chaly27-site/assets/web/avatar.webp" type="image/webp">
+  <link rel="apple-touch-icon" sizes="180x180" href="/chaly27-site/assets/web/apple-touch-icon.png">
+  <style>
+    :root {
+      --paper: #fcf9f7;
+      --ink: #292b3b;
+      --muted: #675f6a;
+      --rose: #a14f68;
+      --rule: #e6dcde;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+    }
+    * {box-sizing: border-box}
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      padding: 2rem 1rem;
+      text-align: center;
+      line-height: 1.7;
+    }
+    main {width: min(100%, 31rem); min-width: 0}
+    .code {
+      display: grid;
+      place-items: center;
+      font: 700 min(7rem, 30vw)/1.2 "Times New Roman", serif;
+      color: var(--rose);
+    }
+    .code span, .code img {grid-area: 1 / 1}
+    .code span {letter-spacing: .25em; padding-left: .25em}
+    .code img {
+      width: .75em;
+      height: .75em;
+      border-radius: 50%;
+      background: var(--paper);
+      box-shadow: 0 0 0 4px var(--paper), 0 0 0 5px var(--rose);
+    }
+    h1 {
+      margin: 1.25rem 0 0;
+      font: 700 clamp(1.5rem, 6vw, 2.25rem)/1.5 "Noto Serif SC", "Source Han Serif SC", "Songti SC", SimSun, Georgia, serif;
+      letter-spacing: .04em;
+    }
+    p {margin: .65rem 0 1.75rem; color: var(--muted); text-wrap: balance}
+    a {color: var(--rose); text-underline-offset: .25em}
+    a:focus-visible {outline: 3px solid var(--ink); outline-offset: 4px}
+    main > a {
+      display: inline-block;
+      padding: .7rem 1.8rem;
+      border-radius: 2rem;
+      background: var(--rose);
+      color: white;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    main > a:hover {background: var(--ink)}
+    nav {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: .25rem clamp(.85rem, 5vw, 2rem);
+      margin-top: 2rem;
+      padding-top: .75rem;
+      border-top: 1px solid var(--rule);
+      font-size: .9375rem;
+    }
+    nav a {display: grid; align-items: center; min-height: 2.75rem}
+    nav a:hover {color: var(--ink)}
+  </style>
+</head>
+<body>
+  <main>
+    <div class="code">
+      <span>404</span>
+      <img src="/chaly27-site/assets/web/avatar.webp" width="84" height="84" alt="">
+    </div>
+    <h1>这里好像没有页面呢</h1>
+    <p>链接可能过期啦，跟茶理回去逛逛吧～</p>
+    <a href="/chaly27-site/">回到茶理的小站</a>
+    <nav aria-label="小站快捷入口">
+      <a href="/chaly27-site/#showcase">游戏展柜</a>
+      <a href="/chaly27-site/#workbench">AI 工作台</a>
+      <a href="/chaly27-site/#interests">游戏与追番</a>
+    </nav>
+  </main>
+</body>
+</html>

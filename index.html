@@ -19,7 +19,13 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="花枝下，白发猫耳的茶理伸手接住一片花瓣">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="茶理的小站 · chaly27｜游戏录像、Steam 截图、追番与 AI 折腾记录">
+  <meta name="twitter:description" content="我系茶理 chaly27，之前常用的 ID 是「茶茶」。这里收着我的 CS 旧录像、Steam 游戏截图、追过的番，还有与 AI 一起折腾出来的《异环》离线知识助手。欢迎来我的小站坐坐～">
+  <meta name="twitter:image" content="https://chaly27yhy.github.io/chaly27-site/assets/web/share-garden.jpg">
+  <meta name="twitter:image:alt" content="花枝下，白发猫耳的茶理伸手接住一片花瓣">
   <link rel="icon" href="assets/web/avatar.webp" type="image/webp">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/web/apple-touch-icon.png">
   <link rel="preload" as="image" imagesrcset="assets/web/garden-800.webp 800w, assets/web/garden-1200.webp 1200w, assets/web/garden.webp 1672w" imagesizes="(max-width: 36.25em) calc(100vw - 16px), min(1560px, 96vw)">
   <link rel="stylesheet" href="site.css?v=819e67431563">
   <link rel="stylesheet" href="showcase.css?v=1c7c2983847a">
@@ -28,7 +34,7 @@
   <link rel="stylesheet" href="tv.css?v=9b5b70d8ce5f">
   <link rel="stylesheet" href="interests.css?v=a2247996364b">
   <link rel="stylesheet" href="contact.css?v=7dd036bca538">
-  <script src="site.js?v=8426a640497e" defer></script>
+  <script src="site.js?v=62480bb4a1ec" defer></script>
   <script src="assets/preview.js?v=53f67e9d57f4" defer></script>
   <script src="contact.js?v=fe566460d322" defer></script>
 </head>
@@ -116,15 +122,15 @@
    <div class="section-heading"><span class="tool-symbol" aria-hidden="true">✧</span><h2 id="work-title">AI 工作台</h2><span class="heading-line"></span></div>
    <div class="work-card">
      <a class="work-preview" href="assets/web/assistant.webp" data-dialog="screen-dialog" aria-label="查看运行截图：异环知识助手完整界面">
-       <img src="assets/web/assistant.webp" width="1080" height="640" loading="lazy" alt="">
+       <img src="assets/web/assistant.webp" width="1280" height="840" loading="lazy" alt="">
        <span><svg class="icon" aria-hidden="true"><use href="#i-zoom"/></svg>查看运行截图</span>
      </a>
      <div class="work-copy">
-     <div class="work-meta"><span><svg class="icon" aria-hidden="true"><use href="#i-terminal"/></svg>异环知识助手</span><small>离线示例</small></div>
-     <h3>薄荷的生日是哪天？</h3>
-     <p class="work-description">与 AI 配合给《异环》写了个查资料的小工具，无网络也能用</p>
+     <div class="work-meta"><span><svg class="icon" aria-hidden="true"><use href="#i-terminal"/></svg>异环知识助手 2.0</span><small>本地直查</small></div>
+     <h3>薄荷和娜娜莉谁的初始攻击力更高？</h3>
+     <p class="work-description">和 AI 一起给《异环》做的中文资料小工具，已升到 2.0：支持无网直查、角色对比、版本时间线和多源对照</p>
      <details class="answer"><summary><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><span class="when-closed">查看答案</span><span class="when-open">收起答案</span></summary>
-      <div class="answer-body"><strong>6 月 1 日</strong>，和儿童节是同一天<a href="https://m.wywyx.com/wiki/578643.html" target="_blank" rel="noopener noreferrer">查看角色图鉴</a></div>
+      <div class="answer-body"><strong>娜娜莉更高</strong>（初始攻击 80 vs 薄荷 75，高 5 点）<a href="https://m.wywyx.com/wiki/578643.html" target="_blank" rel="noopener noreferrer">查看薄荷图鉴</a><a href="https://m.wywyx.com/wiki/578637.html" target="_blank" rel="noopener noreferrer">查看娜娜莉图鉴</a></div>
      </details>
      <div class="work-links">
        <a class="work-project" href="https://chaly27yhy.github.io/nte-rag/" target="_blank" rel="noopener noreferrer">打开项目主页 <span aria-hidden="true">↗</span></a>
@@ -384,15 +390,15 @@
 </footer>
 <dialog class="dialog screen-dialog" id="screen-dialog" aria-labelledby="screen-title">
  <header class="dialog-head">
-   <h2 id="screen-title">异环知识助手</h2>
+   <h2 id="screen-title">异环知识助手 2.0</h2>
    <button autofocus type="button" class="close-dialog" data-close aria-label="关闭截图"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
  </header>
  <div class="preview-frame">
    <button type="button" class="preview-image" disabled>
-     <img draggable="false" src="assets/web/assistant.webp" width="1080" height="640" loading="lazy" alt="离线问答页，薄荷的生日问题下方列出了本地资料与来源网址">
+     <img draggable="false" src="assets/web/assistant.webp" width="1280" height="840" loading="lazy" alt="异环知识助手 2.0 本地检索界面，对比了薄荷与娜娜莉的初始攻击力并列出两条本地资料来源">
    </button>
  </div>
- <p>这是我在本机查薄荷生日时的截图，回答下方列出了用到的资料和原文链接</p>
+ <p>这是 2.0 在本机做离线直查的截图，无需接入模型也能对比角色属性并附上原文出处</p>
  <a href="https://chaly27yhy.github.io/nte-rag/" target="_blank" rel="noopener noreferrer">打开项目主页</a>
 </dialog>
 <template id="preview-actions">

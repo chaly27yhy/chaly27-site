@@ -43,7 +43,8 @@ jobs:
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
           mkdir _site
-          git archive HEAD index.html sitemap.xml '*.css' site.js contact.js assets | tar -x -C _site
+          git archive HEAD index.html 404.html robots.txt sitemap.xml '*.css' site.js contact.js assets | tar -x -C _site
+          rm -f _site/assets/music/counting-stars.webp _site/assets/music/guitar.webp _site/assets/music/piano.webp _site/assets/showcase/kotori.webp _site/assets/showcase/yoshino.webp
           echo "index_sha=$(sha256sum _site/index.html | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'

@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://chaly27yhy.github.io/chaly27-site/sitemap.xml

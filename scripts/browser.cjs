@@ -24,6 +24,9 @@ async function serveLocal(route) {
   const url = route.request().url();
   if (!url.startsWith(home)) return route.abort();
   const file = new URL(url).pathname.slice(new URL(home).pathname.length) || "index.html";
+  if (file === "nested/missing") {
+    return route.fulfill({ status: 404, path: resolve(__dirname, "../404.html") });
+  }
   if (file === "contact.js") return route.fulfill({ contentType: "text/javascript", body: contactScript });
   if (!/^[\w/-]+\.(html|js|css|webp|png|jpe?g|avif|xml)$/i.test(file)) return route.abort();
   await route.fulfill({ path: resolve(__dirname, "..", file) });
@@ -41,6 +44,13 @@ const mask = '.contact-value, a[href^="mailto:"] {visibility:hidden !important}'
 async function safeScreenshot(page, path) {
   await assertContactsHidden(page);
   await page.screenshot({ path, style: mask });
+}
+
+async function checkAccessibility(page) {
+  await page.addScriptTag({ path: require.resolve("axe-core/axe.min.js") });
+  const violations = await page.evaluate(async () => (await axe.run()).violations
+    .map(rule => [rule.id, rule.nodes.map(n => n.target)]));
+  assert.deepEqual(violations, []);
 }
 
 // Automated contrast checks often skip text over an illustration. Sample the
@@ -629,6 +639,49 @@ async function largeText(browser) {
   console.log("Large text OK");
 }
 
+async function notFoundPage(browser) {
+  const errors = [];
+  for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }, { width: 1366, height: 768 }]) {
+    const page = await browser.newPage({ viewport });
+    page.setDefaultTimeout(5000);
+    await page.route("**/*", serveLocal);
+    page.on("pageerror", error => errors.push(error.message));
+    page.on("requestfailed", request => errors.push(request.url()));
+    page.on("response", response => {
+      if (!response.ok() && !response.request().isNavigationRequest()) {
+        errors.push(response.status() + " " + response.url());
+      }
+    });
+    for (const [path, status] of [["404.html", 200], ["nested/missing", 404]]) {
+      const response = await page.goto(home + path);
+      assert.equal(response.status(), status);
+      assert.equal(page.url(), home + path);
+      assert.equal(await page.locator('meta[name="robots"]').getAttribute("content"), "noindex");
+      assert.equal(await page.locator('script, link[rel="stylesheet"]').count(), 0);
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+        "404 page overflow at width " + viewport.width);
+      assert(await page.locator("main img").evaluate(img => img.complete && img.naturalWidth > 0));
+      assert(await page.locator('main a[href="/chaly27-site/"]').isVisible());
+      assert.deepEqual(await page.locator("main nav a").evaluateAll(links => links.map(a => a.href)),
+        ["#showcase", "#workbench", "#interests"].map(hash => home + hash));
+
+      // Headless browsers may skip icons, so explicitly load both at the current URL.
+      const icons = await page.evaluate(() =>
+        Promise.all(["icon", "apple-touch-icon"].map(async rel => {
+          const image = new Image();
+          image.src = document.querySelector('link[rel="' + rel + '"]').href;
+          await image.decode();
+          return image.src;
+        })));
+      assert.deepEqual(icons, [home + "assets/web/avatar.webp", home + "assets/web/apple-touch-icon.png"]);
+      await checkAccessibility(page);
+    }
+    await page.close();
+  }
+  assert.deepEqual(errors, []);
+  console.log("404 page, nested paths, icons and accessibility OK");
+}
+
 async function main() {
   const browser = await chromium.launch({ executablePath });
   try {
@@ -656,10 +709,7 @@ async function main() {
       }), "Layout or mascot overlap at width " + width);
       if ([390,1366].includes(width)) {
         await safeScreenshot(page, "test-results/home-" + width + ".png");
-        await page.addScriptTag({ path: require.resolve("axe-core/axe.min.js") });
-        const violations = await page.evaluate(async () => (await axe.run()).violations
-          .map(rule => [rule.id, rule.nodes.map(n => n.target)]));
-        assert.deepEqual(violations, []);
+        await checkAccessibility(page);
       }
       for (const id of ["showcase", "workbench", "journal", "contact"]) await navigate(page, id);
       await page.goBack();
@@ -698,6 +748,7 @@ async function main() {
     await retryPage.goto(home);
     await checkImageRetry(retryPage, home, serveLocal);
     await retryPage.close();
+    await notFoundPage(browser);
     assert.deepEqual(errors, []);
     const plain = await browser.newPage({ javaScriptEnabled: false });
     await plain.goto(pathToFileURL(resolve(__dirname, "../index.html")).href);
