@@ -53,8 +53,8 @@ img {display: block; max-width: 100%}
 }
 .hero::after {content: ""; position: absolute; inset: 0; border: 1px solid #6041542e; border-radius: inherit; pointer-events: none}
 .hero-art, .hero-shade {position: absolute; inset: 0; width: 100%; height: 100%}
-.hero-art {object-fit: cover; object-position: center 26%; z-index: -3}
-.hero-shade {z-index: -2; background: linear-gradient(90deg,#242639cf 0%,#302b40b8 38%,#39314252 52%,transparent 68%)}
+.hero-art {object-fit: cover; object-position: center 18%; z-index: -3}
+.hero-shade {z-index: -2; background: linear-gradient(90deg,#242639c9 0%,#302b40ac 27%,#39314236 49%,transparent 67%)}
 .hero-inner {display: flex; align-items: center; width: min(1240px,calc(100vw - clamp(2.5rem,10vw,10rem)),calc(100% - 3rem))}
 .hero-copy {max-width: 54%; padding-block: 1rem}
 .signature {margin: 0 0 .75rem; gap: .7rem; color: #fff6f8; font-family: var(--cjk-serif); letter-spacing: .13em; font-weight: 650; font-size: 1.03rem}
@@ -91,7 +91,7 @@ img {display: block; max-width: 100%}
 .display-caption>span {font-size: .82rem; color: var(--muted)}
 .workbench {container: workbench / inline-size}
 .work-card {margin-top: 1rem; border: 1px solid #dfced5; border-radius: .95rem; background: linear-gradient(145deg,#fffdfa 45%,#faeff3); box-shadow: 0 6px 18px -12px #59324655; overflow: hidden}
-.work-preview {position: relative; isolation: isolate; display: block; width: 100%; aspect-ratio: 2.14; overflow: hidden; padding: 0; border: 0; background: #eef4f9}
+.work-preview {position: relative; isolation: isolate; display: block; width: 100%; aspect-ratio: 2.14; overflow: hidden; padding: 0; border: 0; background: #121b2e}
 .work-preview img {width: 100%; height: 100%; object-fit: cover; object-position: center}
 .work-preview span {position: absolute; bottom: .5rem; right: .55rem; display: inline-flex; align-items: center; gap: .3rem; border: 1px solid #ffffff6b; border-radius: 2rem; background: #262230cf; color: #fff; padding: .18rem .52rem; font-size: .72rem; backdrop-filter: blur(6px)}
 .work-preview:focus-visible {outline-offset: -4px; outline-color: #f9c9d6}
@@ -257,7 +257,7 @@ img {display: block; max-width: 100%}
   .brand img {width: 2.15rem; height: 2.15rem}
   .bili-link {font-size: .78rem; padding: .35rem .63rem}
   .hero {display: block; width: calc(100% - 16px); min-height: 0; margin-top: .5rem; color: var(--ink); background: linear-gradient(160deg,#fbf1f1 55%,#fff9f4); box-shadow: 0 6px 18px -14px #623f50a6}
-  .hero-art {position: relative; inset: auto; width: 100%; height: auto; aspect-ratio: 1.95; object-position: center 24%; mask-image: linear-gradient(#000 78%,transparent)}
+  .hero-art {position: relative; inset: auto; width: 100%; height: auto; aspect-ratio: 1.95; object-position: center 18%; mask-image: linear-gradient(#000 78%,transparent)}
   .hero-shade {display: none}
   .hero-inner {display: block; width: calc(100% - 2rem)}
   .hero-copy {max-width: none; padding: .5rem 0 1.35rem}
