@@ -286,15 +286,15 @@ async function automaticReplies(browser, touch) {
     }), "Keep the greeting within its bubble");
   };
   assert.equal(await readAfter(1850), "");
-  assert.match(await readAfter(250), /路过|我系茶理|直达|樱花/);
+  assert.match(await readAfter(250), /路过|我系茶理|直达|樱花|小站|板块/);
   assert.equal(await readAfter(4600), "", "Greeting should time out");
   await jump("showcase");
   assert.equal(await readAfter(1200), "");
-  await greet("music", /成都|钢琴|Python|试听|圆盘/);
+  await greet("music", /成都|钢琴|Python|试听|圆盘|便携版/);
   // Scroll without changing the hash. A skipped topic remains eligible.
   await scrollToSection("showcase");
   assert.equal(await readAfter(1000), "");
-  assert.match(await readAfter(1200), /车顶|68|纯白 AK|展柜/);
+  assert.match(await readAfter(1200), /车顶|68|纯白 AK|展柜|琴里/);
   await scrollToSection("music");
   assert.equal(await readAfter(2500), "", "Do not repeat a greeting on return");
   const button = page.locator(".mascot-button");
@@ -303,12 +303,12 @@ async function automaticReplies(browser, touch) {
   assert((await bubble.textContent()).trim().length > 0, "Manual click should show a reply");
   assert(await page.locator(".mascot-hint").isVisible());
   await bubble.click();
-  await greet("workbench", /薄荷|断了网|薄荷猫|大模型|原文出处|版本时间线|《异环》桌面/);
+  await greet("workbench", /薄荷|断了网|薄荷猫|大模型|原文出处|版本时间线|《异环》桌面|资料库/);
   await greet("tv", /小电视|香草|702|27 列/);
-  await greet("games-title", /求生|小水怪|《异环》/);
-  await greet("clips-title", /摸鱼|喵喵卫士|安魂曲/);
-  await greet("anime-title", /海王星|约战|老番|碧蓝之海/);
-  await greet("journal", /茶茶|2018/);
+  await greet("games-title", /求生|小水怪|《异环》|游戏库|FPS|生化危机/);
+  await greet("clips-title", /摸鱼|喵喵卫士|安魂曲|皮善家|影之诗/);
+  await greet("anime-title", /海王星|约战|老番|碧蓝之海|JOJO|索菲|慎重勇者/);
+  await greet("journal", /茶茶|2018|二西莫夫|入宅作/);
   await greet("contact", /找我|复制|主页/);
   await assertContactsHidden(page);
   assert(await page.evaluate(() => [...document.querySelectorAll(".contact-list button")].every(btn => {
@@ -321,7 +321,7 @@ async function automaticReplies(browser, touch) {
     await menu.tap();
     assert.equal(await readAfter(2400), "", "Do not interrupt the open menu");
     await menu.tap();
-    assert.match(await readAfter(2300), /路过|我系茶理|直达|樱花/);
+    assert.match(await readAfter(2300), /路过|我系茶理|直达|樱花|小站|板块/);
     await bubble.tap();
     await jump("music");
     await button.tap();
@@ -566,7 +566,7 @@ async function shortcuts(page) {
     await bubble.click();
   }
   assert(seen.size >= 8, "Global click pool should vary across clicks");
-  assert([...seen].some(text => !/路过|我系茶理|直达|樱花/.test(text)),
+  assert([...seen].some(text => !/路过|我系茶理|直达|樱花|小站|板块/.test(text)),
     "Manual clicks on #home should include lines from other sections");
 }
 
