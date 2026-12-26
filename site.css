@@ -1,9 +1,18 @@
 :root {
   --paper: #fcf9f7;
+  --soft: #fffaf9;
+  --card: #fff;
+  --elev: #f8eff1;
   --ink: #292b3b;
+  --ink-soft: #5c5360;
   --muted: #675f6a;
   --rose: #a14f68;
+  --rose-fill: #f9e5eb;
+  --mint: #096c61;
+  --mint-fill: #def5ef;
   --rule: #e6dcde;
+  --focus: #98536b;
+  color-scheme: light;
   --mascot-inset: max(.4rem, env(safe-area-inset-right));
   --cjk-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", SimSun, Georgia, serif;
   font-family: "Instrument Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
@@ -11,22 +20,53 @@
   background: var(--paper);
   font-synthesis: none;
 }
+html[data-theme="dark"] {
+  --paper: #0e1422;
+  --soft: #131c2e;
+  --card: #1a2439;
+  --elev: #24334f;
+  --rule: #32415e;
+  --ink: #f8fbff;
+  --ink-soft: #dce7fa;
+  --muted: #9db2d3;
+  --mint: #50e5c4;
+  --mint-fill: #143f44;
+  --rose: #ffacca;
+  --rose-fill: #452a42;
+  --focus: #88f6de;
+  color-scheme: dark;
+}
 * {box-sizing: border-box}
 html {scroll-behavior: smooth; scroll-padding-top: 6rem}
 body {margin: 0; min-width: 280px; line-height: 1.55}
 button, summary, a { -webkit-tap-highlight-color: transparent; }
 button {font: inherit; cursor: pointer; color: inherit}
 a {color: inherit; text-decoration: none}
-button:focus-visible, a:focus-visible, summary:focus-visible {outline: 3px solid #aa5171; outline-offset: 4px}
+button:focus-visible, a:focus-visible, summary:focus-visible {outline: 3px solid var(--focus); outline-offset: 4px}
 img {display: block; max-width: 100%}
 ::selection {background: #efcbd4; color: #322735}
 .page-wrap {width: min(1240px, calc(100% - clamp(2.5rem, 10vw, 10rem))); margin-inline: auto}
+#main-content {container: main / inline-size}
 .symbol-bank {position: absolute; overflow: hidden; width: 0; height: 0; pointer-events: none}
 .icon {width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none}
-.skip {position: fixed; left: 1rem; top: -6rem; z-index: 10; background: white; border-radius: .5rem; padding: .7rem 1rem}
+.skip {position: fixed; left: 1rem; top: -6rem; z-index: 10; background: var(--card); border-radius: .5rem; padding: .7rem 1rem}
 .skip:focus {top: 1rem}
 .mast {position: sticky; top: 0; z-index: 5; background: #fffdfbf5; border-bottom: 1px solid #e9dfe2; backdrop-filter: blur(12px)}
-.mast-inner {height: 4.25rem; display: flex; align-items: center; gap: clamp(1.4rem,4vw,64px); container: mast / inline-size}
+.mast-inner {height: 4.25rem; display: flex; align-items: center; gap: clamp(1rem,3vw,3rem); container: mast / inline-size}
+.mast-actions {display: flex; align-items: center; gap: .6rem; flex: none}
+.theme-toggle:not([hidden]) {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 1px solid #e3cbd2;
+  border-radius: 50%;
+  color: var(--rose);
+  background: var(--card);
+}
+.theme-toggle .icon {width: 21px; height: 21px}
+.theme-toggle:hover {background: var(--rose-fill)}
 .brand, .bili-link, .hero-action, .work-meta, .work-meta>span, .answer summary, .section-heading, .signature {display: flex; align-items: center}
 .brand {gap: .68rem; white-space: nowrap; flex: none; margin-right: auto; font-family: var(--cjk-serif); font-size: 1.28rem; font-weight: 800; letter-spacing: .06em}
 .brand img {width: 2.55rem; height: 2.55rem; object-fit: cover; border-radius: 50%; padding: 2px; border: 1px solid #dac7d0; background: white}
@@ -54,7 +94,12 @@ img {display: block; max-width: 100%}
 .hero::after {content: ""; position: absolute; inset: 0; border: 1px solid #6041542e; border-radius: inherit; pointer-events: none}
 .hero-art, .hero-shade {position: absolute; inset: 0; width: 100%; height: 100%}
 .hero-art {object-fit: cover; object-position: center 43%; z-index: -3}
-.hero-shade {z-index: -2; background: linear-gradient(90deg,#242639c9 0%,#302b40ac 27%,#39314236 49%,transparent 67%)}
+.hero-shade {
+  /* Follow the centered 1240px text column as enlarged type reaches into the blossoms. */
+  --shade-end: clamp(27%, 50% - 620px + 22rem, 52%);
+  z-index: -2;
+  background: linear-gradient(90deg,#242639c9,#302b40b5 var(--shade-end),#39314236 max(49%, var(--shade-end) + 12%),transparent 67%);
+}
 .hero-inner {display: flex; align-items: center; width: min(1240px,calc(100vw - clamp(2.5rem,10vw,10rem)),calc(100% - 3rem))}
 .hero-copy {max-width: 54%; padding-block: 1rem}
 .signature {margin: 0 0 .75rem; gap: .7rem; color: #fff6f8; font-family: var(--cjk-serif); letter-spacing: .13em; font-weight: 650; font-size: 1.03rem}
@@ -78,8 +123,9 @@ img {display: block; max-width: 100%}
 .tool-symbol {display: grid; place-content: center; width: 1.5rem; font: 2rem/1 Georgia,serif}
 .heading-line {height: 1px; flex: 1; background: linear-gradient(90deg,#dbbdc8,var(--rule) 70%,transparent); margin-left: .25rem}
 .section-note {color: var(--muted); margin: .6rem 0 1.05rem; font-size: .95rem; line-height: 1.65}
+.gallery {container-type: inline-size}
 .gallery-grid {display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(.65rem,1.12vw,1.1rem)}
-.display-card {background: #fff; border: 1px solid var(--rule); padding: .35rem; border-radius: .65rem; overflow: hidden; box-shadow: 0 3px 10px #4c2b3610; transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease}
+.display-card {background: var(--card); border: 1px solid var(--rule); padding: .35rem; border-radius: .65rem; overflow: hidden; box-shadow: 0 3px 10px #4c2b3610; transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease}
 .display-card:hover {transform: translateY(-3px); box-shadow: 0 7px 18px #4c2b361a; border-color: #d7afbd}
 .display-image {overflow: hidden; position: relative; background: #e9dce1; border-radius: .38rem; aspect-ratio: 1.57}
 .display-image img {object-fit: cover; width: 100%; height: 100%}
@@ -101,7 +147,7 @@ img {display: block; max-width: 100%}
 .work-meta>span {gap: .3rem}
 .work-meta small {font-size: .73rem; font-weight: 600; color: #725a65; border: 1px solid #dac6cc; background: #fbf3f4; padding: .07rem .38rem; border-radius: .25rem}
 .work-card h3 {font: 700 clamp(1.18rem,1.56vw,1.55rem)/1.5 var(--cjk-serif); margin: .7rem 0 .32rem}
-.work-description {color: #5c5360; line-height: 1.75; margin: 0 0 .8rem; font-size: .94rem}
+.work-description {color: var(--ink-soft); line-height: 1.75; margin: 0 0 .8rem; font-size: .94rem}
 .answer summary {width: fit-content; min-height: 2.75rem; gap: .42rem; padding: .47rem .84rem; border: 1px solid #cbabb7; border-radius: .55rem; background: #fffafc; color: #774159; cursor: pointer; font-size: .88rem; font-weight: 650; list-style: none}
 .answer summary:hover {background: white}
 .answer summary::-webkit-details-marker {display: none}
@@ -209,8 +255,14 @@ img {display: block; max-width: 100%}
   bottom: auto;
   transform: translateY(-50%) rotate(-45deg);
 }
-@container mast (max-width: 54rem) {
+@container mast (max-width: 62rem) {
   #site-nav {gap: 1rem}
+}
+/* Even a wide window can have a narrow mast at large font sizes. */
+.mast:not(.nav-ready) .mast-inner {height: auto; min-height: 4.25rem; flex-wrap: wrap; row-gap: .2rem}
+@media (max-width: 62.25em) {
+  .mast:not(.nav-ready) {position: static}
+  .mast:not(.nav-ready) .mast-inner {min-height: 3.75rem; padding-block: .5rem}
 }
 @media (max-width: 60em) {
   .main-row {grid-template-columns: minmax(0,1.8fr) minmax(235px,1fr); gap: 1.35rem}
@@ -221,41 +273,48 @@ img {display: block; max-width: 100%}
   :root {--mascot-width: clamp(44px, 6vw, 54px)}
   .mascot {width: var(--mascot-width)}
   .mast-inner {height: 3.75rem; gap: .65rem}
-  .mast:not(.nav-ready) {position: static}
-  .mast:not(.nav-ready) .mast-inner {height: auto; min-height: 3.75rem; flex-wrap: wrap; padding-block: .5rem}
 }
 /* A short viewport can put the first contact row alongside the mascot. */
 @media (max-width: 45rem) and (max-height: 32rem) {
   .contact-details {padding-right: calc(max(var(--mascot-width), 1.7rem) + var(--mascot-inset) + 6px - 1.125rem)}
 }
-@container mast (max-width: 50.625rem) {
-  .menu-toggle:not([hidden]) {display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 0; background: transparent; border-radius: .65rem}
+@container mast (max-width: 56rem) {
+  .menu-toggle:not([hidden]) {display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 0; background: transparent; border-radius: .65rem}
   .menu-toggle[aria-expanded="true"] {background: #f5e7ec; color: #7c3f59}
-  .menu-toggle .icon {width: 1.4rem; height: 1.4rem}
-  .mast:not(.nav-ready) #site-nav {flex: 1 0 100%; flex-wrap: wrap; gap: .2rem}
+  .menu-toggle .icon {width: 23px; height: 23px}
+  .mast:not(.nav-ready) #site-nav {order: 1; flex: 1 0 100%; flex-wrap: wrap; gap: .2rem}
+  @media (width > 62.25em) {
+    .mast:not(.nav-ready) #site-nav a {min-height: 1.5rem; padding-block: 0}
+  }
   .nav-ready #site-nav {display: none; position: absolute; top: calc(100% + .35rem); right: 5%; width: min(19rem,90vw); max-height: calc(100dvh - 4.5rem); overflow: auto; background: #fffcfa; border: 1px solid var(--rule); border-radius: .85rem; box-shadow: 0 10px 28px #412c4024; padding: .45rem}
   .nav-ready #site-nav.is-open {display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .2rem}
   #site-nav a {min-height: 2.75rem; padding: .55rem .75rem; border-radius: .45rem}
   #site-nav a[aria-current] {background: #f7e8ed}
   #site-nav a[aria-current]::after {display: none}
 }
-@media (max-width: 48.75em) {
+@container main (max-width: 48.75rem) {
   .main-row {grid-template-columns: minmax(0, 1fr); gap: 2.2rem}
   .gallery-grid {gap: .8rem}
   .display-caption {padding-inline: .5rem}
   .hero-copy {max-width: 60%}
   .hero-intro {font-size: .94rem}
 }
-@media (36.25em < width <= 64em) {
-  .hero-shade {background: linear-gradient(90deg,#242639c9 0%,#302b40aa 30%,#302b40ac 51.5%,transparent 63%)}
+@container main (36.25rem < width <= 64rem) {
+  .hero-shade {
+    --shade-end: clamp(51.5%, 50% - 620px + 22rem, 60%);
+    background: linear-gradient(90deg,#242639c9,#302b40b5 var(--shade-end),transparent calc(var(--shade-end) + 11.5%));
+  }
   .hero-intro {max-width: 48vw; text-wrap: balance}
 }
 @media (max-width: 36.25em) {
   html {scroll-padding-top: 4.3rem}
   .page-wrap {width: calc(100% - 2.25rem)}
+  .mast-inner {width: calc(100% - min(2.25rem, 36px))}
   .brand {font-size: 1.12rem; gap: .45rem}
   .brand img {width: 2.15rem; height: 2.15rem}
   .bili-link {font-size: .78rem; padding: .35rem .63rem}
+}
+@container main (max-width: 36.25rem) {
   .hero {display: block; width: calc(100% - 16px); min-height: 0; margin-top: .5rem; color: var(--ink); background: linear-gradient(160deg,#fbf1f1 55%,#fff9f4); box-shadow: 0 6px 18px -14px #623f50a6}
   .hero-art {position: relative; inset: auto; width: 100%; height: auto; aspect-ratio: 1.95; object-position: center 40%; mask-image: linear-gradient(#000 78%,transparent)}
   .hero-shade {display: none}
@@ -274,33 +333,99 @@ img {display: block; max-width: 100%}
   .main-row {padding-top: 1.65rem}
   .section-note {font-size: .91rem}
 }
-@media (max-width: 22.25em) {
-  .mast-inner {gap: .35rem}
+@media (max-width: 25em) {
+  .mast-inner, .mast-actions {gap: min(.35rem, 1.4vw)}
+}
+@container mast (max-width: 21.5rem) {
+  .brand {font-size: 1rem; gap: .3rem}
   .bili-link {padding-inline: .45rem}
   .bili-link .icon {display: none}
-  .brand {font-size: 1rem; gap: .3rem}
 }
-@media (max-width: 19em) {
-  .mast-inner {width: calc(100% - 1rem)}
-  .bili-link {width: 2.75rem; height: 2.75rem; justify-content: center; padding: 0}
-  .bili-link .icon {display: block; width: 1.25rem; height: 1.25rem}
+@container mast (max-width: 19.5rem) {
+  .bili-link {width: 42px; height: 42px; justify-content: center; padding: 0}
+  .bili-link .icon {display: block; width: 21px; height: 21px}
   .bili-link span {display: none}
   #site-nav a {white-space: normal; padding-inline: .5rem}
+}
+@container mast (max-width: 15.5rem) {
+  .brand img {display: none}
+  .brand {font-size: min(1rem, 8vw)}
+  .mast-actions {gap: 4px}
+}
+@media (max-width: 19em) {
+  .mast-inner {width: calc(100% - 1rem); gap: 4px}
+}
+@container main (max-width: 19rem) {
   .display-card {grid-template-columns: 1fr}
   .display-caption {min-width: 0; padding-inline: .5rem}
   .work-meta {flex-wrap: wrap}
 }
-@media (max-width: 15em) {
-  .brand img {display: none}
-  .menu-toggle:not([hidden]), .bili-link {width: 2.25rem; height: 2.25rem}
+@container main (max-width: 15rem) {
   .signature {letter-spacing: .05em}
   .signature span {display: none}
 }
-@media (max-width: 13em) {
+@container (max-width: 13rem) {
   .section-heading {gap: .28rem}
   .section-heading h2 {font-size: 1.15rem; white-space: normal}
   .heading-line {display: none}
 }
+
+html[data-theme="dark"] ::selection {color: var(--paper); background: var(--mint)}
+html[data-theme="dark"] .mast {background: #0e1422ed; border-color: var(--rule)}
+html[data-theme="dark"] .brand img {border-color: #825b78; background: var(--rose-fill)}
+html[data-theme="dark"] #site-nav a {color: var(--ink-soft)}
+html[data-theme="dark"] #site-nav a:is(:hover, [aria-current]) {color: var(--mint)}
+html[data-theme="dark"] #site-nav a[aria-current]::after {background: var(--mint)}
+html[data-theme="dark"] .theme-toggle {background: var(--card); border-color: var(--rule); color: var(--mint)}
+html[data-theme="dark"] .theme-toggle:hover,
+html[data-theme="dark"] .menu-toggle[aria-expanded="true"] {background: var(--mint-fill); color: var(--mint)}
+html[data-theme="dark"] .bili-link,
+html[data-theme="dark"] .mascot-reset {background: var(--rose-fill); border-color: #80516a; color: var(--rose)}
+html[data-theme="dark"] .bili-link:hover {background: #61374f}
+@container mast (max-width: 56rem) {
+  html[data-theme="dark"] .nav-ready #site-nav {background: var(--soft); box-shadow: 0 10px 28px #030a1a99}
+  html[data-theme="dark"] #site-nav a[aria-current] {background: var(--mint-fill)}
+}
+
+html[data-theme="dark"] .hero {background: var(--soft); box-shadow: 0 12px 28px -12px #030a1a99}
+html[data-theme="dark"] .hero::after {border-color: #9db2d344}
+html[data-theme="dark"] .hero-shade {
+  background: linear-gradient(90deg, #0e1422ed, #131c2ed9 var(--shade-end), #1a243943 max(56%, var(--shade-end) + 16%), #131c2e1a),
+              linear-gradient(0deg, #0e14225e, transparent 48%);
+}
+html[data-theme="dark"] .signature {color: #ffdae7}
+html[data-theme="dark"] .signature span {background: var(--rose)}
+html[data-theme="dark"] .hero-action {
+  color: var(--ink);
+  background: linear-gradient(135deg, #24334ff5, #1a2439f5);
+  border-color: #7085aa;
+  box-shadow: inset 0 1px #ffffff12, 0 2px 6px #030a1a38;
+}
+html[data-theme="dark"] .hero-action .icon {color: var(--mint)}
+html[data-theme="dark"] .hero-action:hover {background: var(--mint-fill); border-color: var(--mint)}
+@container main (36.25rem < width <= 64rem) {
+  html[data-theme="dark"] .hero-shade {background: linear-gradient(90deg, #0e1422ed, #131c2ed1 var(--shade-end), #131c2e26 calc(var(--shade-end) + 16.5%))}
+}
+@container main (max-width: 36.25rem) {
+  html[data-theme="dark"] .hero {background: linear-gradient(160deg, var(--card) 35%, var(--soft))}
+  html[data-theme="dark"] .hero-art {mask-image: linear-gradient(#000 68%, transparent)}
+  html[data-theme="dark"] .signature {color: var(--rose)}
+  html[data-theme="dark"] .hero-intro {color: var(--ink-soft)}
+}
+html[data-theme="dark"] .section-flower {color: var(--rose)}
+html[data-theme="dark"] .tool-symbol {color: var(--mint)}
+html[data-theme="dark"] .heading-line {background: linear-gradient(90deg, var(--rule), transparent)}
+html[data-theme="dark"] .work-card {border-color: var(--rule); background: linear-gradient(145deg, var(--card) 55%, #152e3b); box-shadow: none}
+html[data-theme="dark"] .work-preview span {background: #0e1422de}
+html[data-theme="dark"] .work-meta, html[data-theme="dark"] .answer-body strong {color: var(--mint)}
+html[data-theme="dark"] .work-meta small {background: var(--mint-fill); color: var(--mint); border-color: #2d716f}
+html[data-theme="dark"] .answer summary {background: var(--elev); color: var(--ink); border-color: #586f93}
+html[data-theme="dark"] .answer summary:hover {color: var(--mint); border-color: currentColor}
+html[data-theme="dark"] .answer-body a, html[data-theme="dark"] .work-links a {color: var(--rose); text-decoration-color: currentColor}
+html[data-theme="dark"] .work-links .work-project {color: var(--mint)}
+html[data-theme="dark"] .mascot-button {filter: drop-shadow(0 1px 2px #ffacca66) drop-shadow(0 3px 5px #030a1a99)}
+html[data-theme="dark"] .mascot-message, html[data-theme="dark"] .mascot-message::after {background: var(--elev); border-color: #677a9a; color: var(--ink)}
+
 @media (prefers-reduced-motion: reduce) {
   html {scroll-behavior: auto}
   *, *::before, *::after {transition-duration: 0s !important}

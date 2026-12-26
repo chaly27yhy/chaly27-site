@@ -91,6 +91,14 @@
 .preview-original {display: inline-flex; min-height: 44px; align-items: center; gap: .2rem; font-size: .88rem}
 .dialog .preview-hint {font-size: .81rem; margin-top: .3rem; text-align: center}
 .preview-hint span:last-child {display: none}
+html[data-theme="dark"] .dialog {background: var(--soft); border-color: var(--rule); box-shadow: 0 20px 90px #030a1a99}
+html[data-theme="dark"] .dialog::backdrop {background: #030a1ac9}
+html[data-theme="dark"] .dialog a {color: var(--mint)}
+html[data-theme="dark"] .preview-frame {background: var(--paper)}
+html[data-theme="dark"] :is(.close-dialog, .preview-zoom) {background: var(--card); border-color: var(--rule)}
+html[data-theme="dark"] :is(.preview-zoom button, .preview-status button) {color: var(--ink)}
+html[data-theme="dark"] :is(.close-dialog:hover, .preview-zoom button:hover:enabled, .preview-status button) {background: var(--mint-fill); color: var(--mint)}
+html[data-theme="dark"] .preview-zoom button:disabled {color: var(--muted)}
 @media (pointer: coarse) {
   .preview-hint span:first-child {display: none}
   .preview-hint span:last-child {display: inline}

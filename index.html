@@ -1,9 +1,17 @@
 <!doctype html>
-<html lang="zh-CN" prefix="og: https://ogp.me/ns#">
+<html lang="zh-CN" prefix="og: https://ogp.me/ns#" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fbf8f6">
+  <script>
+    try {
+      if (localStorage.getItem("chaly27-theme") === "dark") {
+        document.documentElement.dataset.theme = "dark";
+        document.querySelector('meta[name="theme-color"]').content = "#0e1422";
+      }
+    } catch { /* Storage is optional. Keep the light greeting. */ }
+  </script>
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
   <meta name="google-site-verification" content="PMMlFbvAPWDWZiGA_GoMoG26FuYX4aPkV0N0AsXeruM">
   <meta name="author" content="茶理 chaly27">
@@ -97,14 +105,14 @@
   <link rel="icon" href="assets/web/avatar.webp?v=330f132aedcd" type="image/webp">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/web/apple-touch-icon.png?v=aff7081b991b">
   <link rel="preload" as="image" imagesrcset="assets/web/garden-800.webp?v=ecaac2d9b89a 800w, assets/web/garden-1200.webp?v=63c6901e86d4 1200w, assets/web/garden.webp?v=4d573d358cd0 1672w" imagesizes="(max-width: 36.25em) calc(100vw - 16px), min(1560px, 96vw)">
-  <link rel="stylesheet" href="site.css?v=e5b1f550833d">
-  <link rel="stylesheet" href="showcase.css?v=1c7c2983847a">
-  <link rel="stylesheet" href="stories.css?v=66e65043c23f">
-  <link rel="stylesheet" href="preview.css?v=330931279188">
-  <link rel="stylesheet" href="tv.css?v=72c2df4f6d6c">
-  <link rel="stylesheet" href="interests.css?v=a2247996364b">
-  <link rel="stylesheet" href="contact.css?v=7dd036bca538">
-  <script src="site.js?v=a88653db4d5a" defer></script>
+  <link rel="stylesheet" href="site.css?v=cc4dd02f58a3">
+  <link rel="stylesheet" href="showcase.css?v=680bf77a7341">
+  <link rel="stylesheet" href="stories.css?v=7b4fc9c09334">
+  <link rel="stylesheet" href="preview.css?v=8f479d82fbb9">
+  <link rel="stylesheet" href="tv.css?v=a6a32dd60117">
+  <link rel="stylesheet" href="interests.css?v=50448f3589f4">
+  <link rel="stylesheet" href="contact.css?v=4ba906ae1073">
+  <script src="site.js?v=9a7241857f01" defer></script>
   <script src="assets/preview.js?v=53f67e9d57f4" defer></script>
   <script src="contact.js?v=fe566460d322" defer></script>
 </head>
@@ -117,6 +125,12 @@
  <symbol id="i-terminal" viewBox="0 0 24 24"><path d="m4 6 6 6-6 6m8 0h7"/></symbol>
  <symbol id="i-zoom" viewBox="0 0 24 24"><path d="M14 4h6v6m0-6-7 7M10 20H4v-6m0 6 7-7"/></symbol>
  <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 10.5 7L8 19Z" fill="currentColor" stroke="none"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 6v12m8-12v12" stroke-width="3.5"/></symbol>
+ <symbol id="i-step" viewBox="0 0 24 24"><path d="m5 5 10 7-10 7Z" fill="currentColor" stroke="none"/><path d="M18 5v14"/></symbol>
+ <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></symbol>
+ <symbol id="i-speaker" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/></symbol>
+ <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14.4A9 9 0 0 1 9.6 3.5a9 9 0 1 0 10.9 10.9ZM17 3v6m-3-3h6"/></symbol>
+ <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></symbol>
  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M3 7h4l1.6-2.5h6.8L17 7h4v13H3Z"/><circle cx="12" cy="13" r="3.6"/></symbol>
  <symbol id="i-book" viewBox="0 0 24 24"><path d="M3 5.5c3-1.4 6.1-.9 9 1 2.9-1.9 6-2.4 9-1v13c-3-1-6-.6-9 1.4-3-2-6-2.4-9-1.4Zm9 1v13"/></symbol>
  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="m3.5 6 8.5 6.5L20.5 6"/></symbol>
@@ -130,7 +144,12 @@
     <nav id="site-nav" aria-label="主导航">
       <a href="#home">首页</a><a href="#showcase">游戏展柜</a><a href="#workbench">AI 工作台</a><a href="#music">一起听</a><a href="#interests">游戏与追番</a><a href="#journal">以前的茶茶</a><a href="#contact">联系我</a>
     </nav>
-    <a class="bili-link" aria-label="我的 B 站" href="https://space.bilibili.com/17261139" target="_blank" rel="me noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-bili"/></svg><span>我的 B 站</span></a>
+    <div class="mast-actions">
+      <button class="theme-toggle" type="button" aria-label="深色主题（海特洛之夜）" aria-pressed="false" hidden>
+        <svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg>
+      </button>
+      <a class="bili-link" aria-label="我的 B 站" href="https://space.bilibili.com/17261139" target="_blank" rel="me noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-bili"/></svg><span>我的 B 站</span></a>
+    </div>
   </div>
 </header>
 <main id="main-content" tabindex="-1">
@@ -269,18 +288,64 @@
   </ul>
   <div class="ch-tool-card">
     <div class="ch-tool-copy">
-      <div class="ch-tool-meta"><span><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>异环自动弹奏工具</span><small>纯 Python</small></div>
+      <div class="ch-tool-meta"><span><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>异环自动弹奏工具</span><small>Windows x64 免安装 · 无需 Python · 支持试听不按键</small></div>
       <h3>钢琴 &amp; 吉他自动弹奏</h3>
       <p>给《异环》做的纯 Python 图形小工具，支持 MIDI/简谱自动弹琴，以及吉他钢琴键、和弦/品格圆盘与自动配和弦</p>
     </div>
     <div class="ch-tool-actions">
       <a class="ch-tool-link ch-tool-link-primary" href="https://github.com/chaly27yhy/nte-auto-music/releases/latest" target="_blank" rel="noopener noreferrer">下载便携版 <span aria-hidden="true">↗</span></a>
+      <a class="ch-tool-link" href="https://github.com/chaly27yhy/nte-auto-music/blob/main/docs/quickstart.md" target="_blank" rel="noopener noreferrer">零基础教程 <span aria-hidden="true">↗</span></a>
       <a class="ch-tool-link" href="https://github.com/chaly27yhy/nte-auto-music" target="_blank" rel="noopener noreferrer">GitHub 源码 <span aria-hidden="true">↗</span></a>
     </div>
   </div>
   <details class="ch-score-note">
-    <summary>程序怎么替我弹琴？</summary>
+    <summary>程序怎么替我弹琴？<span class="demo-invite" hidden>互动演示</span></summary>
     <p>拿钢琴来说，游戏里中音的「1」在 A 键，程序读进 MIDI 文件或简谱，轮到这个音就按下 A，到点再松开；吉他那份还会用鼠标选和弦、扫弦</p>
+    <div class="ch-demo" hidden>
+      <div class="demo-bar">
+        <div class="demo-tabs" role="tablist" aria-label="选择演示乐器">
+          <button type="button" role="tab" id="piano-tab" aria-controls="piano-panel" aria-selected="true">钢琴键位演示</button>
+          <button type="button" role="tab" id="guitar-tab" aria-controls="guitar-panel" aria-selected="false" tabindex="-1">吉他圆盘演示</button>
+        </div>
+        <div class="demo-controls" role="group" aria-label="演示控制">
+          <button type="button" class="demo-play"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span>播放</span></button>
+          <button type="button" class="demo-step"><svg class="icon" aria-hidden="true"><use href="#i-step"/></svg>单步</button>
+          <button type="button" class="demo-reset"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg>重置</button>
+          <button type="button" class="demo-sound" aria-label="演示发声 / 静音" aria-pressed="false" title="开启演示声音" hidden>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-speaker"/><path d="m16 10 5 5m0-5-5 5"/><path d="M16 9a5 5 0 0 1 0 6m3-9a9 9 0 0 1 0 12"/></svg>
+            <span>静音</span>
+          </button>
+        </div>
+      </div>
+      <div class="demo-panel" id="piano-panel" role="tabpanel" aria-labelledby="piano-tab" tabindex="0">
+        <div class="demo-score">
+          <div class="demo-caption"><strong>小星星</strong><span>简谱 · 中音区</span></div>
+          <ol class="demo-steps" aria-label="简谱"></ol>
+          <div class="demo-cue" role="status"></div>
+        </div>
+        <div class="demo-keys" role="img" aria-label="中音 1 至 7 对应游戏键位 A、S、D、F、G、H、J"></div>
+      </div>
+      <div class="demo-panel" id="guitar-panel" role="tabpanel" aria-labelledby="guitar-tab" tabindex="0" hidden>
+        <div class="demo-score">
+          <div class="demo-caption"><strong>和弦进行</strong><span>选和弦 · 扫弦</span></div>
+          <ol class="demo-steps" aria-label="和弦顺序"></ol>
+          <div class="demo-cue" role="status"></div>
+        </div>
+        <div class="demo-guitar">
+          <svg class="demo-wheel" viewBox="-120 -120 240 240" role="img" aria-label="和弦圆盘">
+            <defs><path id="chord-sector" d="M0 0 -57 -98.73A114 114 0 0 1 57 -98.73Z"/></defs>
+            <g><use href="#chord-sector"/><text y="-78"></text></g>
+            <g><use href="#chord-sector" transform="rotate(60)"/><text x="68" y="-39"></text></g>
+            <g><use href="#chord-sector" transform="rotate(120)"/><text x="68" y="39"></text></g>
+            <g><use href="#chord-sector" transform="rotate(180)"/><text y="78"></text></g>
+            <g><use href="#chord-sector" transform="rotate(240)"/><text x="-68" y="39"></text></g>
+            <g><use href="#chord-sector" transform="rotate(300)"/><text x="-68" y="-39"></text></g>
+            <circle r="43"/><text class="demo-page"></text>
+          </svg>
+          <div class="demo-strum" aria-hidden="true"><span></span><strong></strong></div>
+        </div>
+      </div>
+    </div>
   </details>
 </section>
 

@@ -1,4 +1,4 @@
-.tv-exhibit { padding-top: clamp(1.8rem, 3.2vw, 3rem); }
+.tv-exhibit { container: tv / inline-size; padding-top: clamp(1.8rem, 3.2vw, 3rem); }
 .tv-display {
   display: grid;
   grid-template-columns: minmax(10rem, 16rem) minmax(0, 1fr);
@@ -43,14 +43,18 @@
 .tv-caption a { display: inline-flex; align-items: center; min-height: 2.75rem; color: #83435c; font-size: .91rem; text-decoration: underline; text-decoration-color: #c8a0af; text-underline-offset: .24em; }
 .tv-caption a:hover { text-decoration-color: currentColor; }
 .tv-print:is(:hover, :focus-visible) .tv-zoom { background: #fff9fb; color: #492d3a; }
-@media (max-width: 37.5em) {
+html[data-theme="dark"] .tv-display { background: linear-gradient(115deg, var(--elev), var(--card) 65%); }
+html[data-theme="dark"] .tv-print { background: radial-gradient(ellipse at 48% 55%, #334463, var(--paper) 83%); }
+html[data-theme="dark"] .tv-caption a { color: var(--mint); text-decoration-color: currentColor; }
+html[data-theme="dark"] .tv-print:is(:hover, :focus-visible) .tv-zoom { background: var(--mint); color: var(--paper); }
+@container tv (max-width: 34rem) {
   .tv-display { grid-template-columns: minmax(6.8rem, 34%) minmax(0, 1fr); gap: .9rem; padding: .5rem; }
   .tv-caption { padding-block: .45rem; }
   .tv-caption p { font-size: .9rem; }
   .tv-print { padding: .45rem; }
   .tv-zoom { height: 1.4rem; width: 1.4rem; right: .35rem; bottom: .35rem; }
 }
-@media (max-width: 22.5em) {
+@container tv (max-width: 20.25rem) {
   .tv-display { grid-template-columns: 1fr; gap: .35rem; }
   .tv-print img { max-width: 8.5rem; }
   .tv-caption { padding: .6rem .7rem; }

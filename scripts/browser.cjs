@@ -570,6 +570,210 @@ async function shortcuts(page) {
     "Manual clicks on #home should include lines from other sections");
 }
 
+async function checkLayout(page) {
+  const result = await page.evaluate(() => {
+    const header = [...document.querySelectorAll(".brand, .bili-link, .theme-toggle, .menu-toggle, #site-nav a")]
+      .filter(el => el.offsetWidth);
+    const boxes = header.map(el => el.getBoundingClientRect()).sort((a, b) => a.left - b.left);
+    const targets = document.querySelectorAll(
+      ".mast-inner, .brand, .ch-tool-card, .ch-tool-link, .ch-demo, .ch-demo button, .demo-bar, " +
+      ".demo-steps, .demo-steps li, .demo-panel, .demo-keys, .demo-guitar, .demo-cue");
+    return {
+      size: [innerWidth, getComputedStyle(document.documentElement).fontSize, document.documentElement.dataset.theme],
+      overflow: document.documentElement.scrollWidth - innerWidth,
+      headerFits: boxes.every((box, i) => box.left >= 0 && box.right <= innerWidth &&
+        (!i || boxes[i - 1].right <= box.left + .5)) &&
+        header.every(el => {
+          const r = el.getBoundingClientRect();
+          return el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+        }),
+      clipped: [...targets].filter(el => el.scrollWidth > el.clientWidth + 1).map(el => el.className || el.id)
+    };
+  });
+  assert.equal(result.overflow, 0, "Page overflow at " + result.size);
+  assert(result.headerFits, "Overlapping or unreachable mast controls at " + result.size);
+  assert.deepEqual(result.clipped, [], "Clipped controls at " + result.size);
+}
+
+async function checkTheme(page, theme, saved) {
+  const dark = theme === "dark";
+  assert.deepEqual(await page.evaluate(() => ({
+    theme: document.documentElement.dataset.theme,
+    color: document.querySelector('meta[name="theme-color"]').content,
+    pressed: document.querySelector(".theme-toggle").getAttribute("aria-pressed"),
+    icon: document.querySelector(".theme-toggle use").getAttribute("href"),
+    saved: localStorage.getItem("chaly27-theme")
+  })), { theme, color: dark ? "#0e1422" : "#fbf8f6", pressed: String(dark), icon: dark ? "#i-sun" : "#i-moon", saved });
+  await checkLayout(page);
+}
+
+async function themes(browser) {
+  const errors = [];
+  for (const [width, height] of [[320,568], [390,844], [1366,768], [1920,1080]]) {
+    const page = await browser.newPage({ viewport: { width, height }, colorScheme: "dark", reducedMotion: "reduce" });
+    page.on("pageerror", error => errors.push(error.message));
+    await page.route("**/*", serveLocal);
+    // This event fires before deferred site.js. Check the head script independently.
+    await page.addInitScript(() => document.addEventListener("readystatechange", () => {
+      if (document.readyState === "interactive") window.earlyTheme = document.documentElement.dataset.theme;
+    }));
+    await page.goto(home);
+    const button = page.locator(".theme-toggle");
+    assert(await button.isVisible());
+    await checkTheme(page, "light", null);
+    await button.click();
+    await checkTheme(page, "dark", "dark");
+    await page.reload();
+    assert.equal(await page.evaluate(() => window.earlyTheme), "dark");
+    await checkTheme(page, "dark", "dark");
+    await page.mouse.move(0, 0);
+    if ([390,1366].includes(width)) await safeScreenshot(page, "test-results/home-dark-" + width + ".png");
+    await checkAccessibility(page);
+    await button.click();
+    await checkTheme(page, "light", "light");
+    await page.reload();
+    assert.equal(await page.evaluate(() => window.earlyTheme), "light");
+    await checkTheme(page, "light", "light");
+    await page.close();
+  }
+
+  const page = await browser.newPage({ viewport: { width: 320, height: 568 }, reducedMotion: "reduce" });
+  page.on("pageerror", error => errors.push(error.message));
+  await page.route("**/*", serveLocal);
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "localStorage", { get() { throw new DOMException("Storage blocked", "SecurityError"); } });
+    window.AudioContext = window.webkitAudioContext = undefined;
+  });
+  await page.goto(home);
+  await page.locator(".theme-toggle").click();
+  assert.equal(await page.locator("html").getAttribute("data-theme"), "dark");
+  await navigate(page, "music");
+  await page.locator(".ch-score-note summary").click();
+  assert(await page.locator(".demo-sound").isHidden());
+  await page.locator(".demo-step").click();
+  assert.equal(await page.locator(".demo-keys .is-active").textContent(), "A");
+  await checkLayout(page);
+  await page.close();
+  assert.deepEqual(errors, []);
+  console.log("Light default, theme persistence, dark accessibility and restricted browser settings OK");
+}
+
+async function musicDemo(browser) {
+  const errors = [];
+  for (const [width, height] of [[390,844], [1366,768]]) {
+    const mobile = width === 390;
+    const page = await browser.newPage({ viewport: { width, height }, hasTouch: mobile, reducedMotion: "reduce" });
+    page.setDefaultTimeout(7000);
+    page.on("pageerror", error => errors.push(error.message));
+    page.on("requestfailed", request => errors.push(request.url()));
+    await page.route("**/*", serveLocal);
+    await page.addInitScript(() => {
+      window.oscillators = 0;
+      window.AudioContext = class extends AudioContext {
+        createOscillator() {
+          window.oscillators++;
+          return super.createOscillator();
+        }
+      };
+    });
+    await page.goto(home + "#music");
+    if (!mobile) await page.locator(".theme-toggle").click();
+    const summary = page.locator(".ch-score-note summary");
+    const play = page.locator(".demo-play");
+    const step = page.locator(".demo-step");
+    const sound = page.locator(".demo-sound");
+    const piano = page.locator("#piano-panel");
+    const guitar = page.locator("#guitar-panel");
+    const currentKey = piano.locator(".demo-keys .is-active");
+    const sector = guitar.locator(".demo-wheel .is-active text");
+    const screenshot = async name => {
+      // Include the beginner links, explanation and whole instrument above the mascot.
+      if (mobile) await page.setViewportSize({ width, height: 1040 });
+      await page.locator(".ch-tool-card").evaluate(el => el.scrollIntoView({ block: "start", behavior: "instant" }));
+      await page.mouse.move(0, 0);
+      await safeScreenshot(page, "test-results/music-demo-" + name + "-" + width + ".png");
+      if (mobile) await page.setViewportSize({ width, height });
+    };
+    assert.match(await page.locator(".ch-tool-meta small").textContent(), /Windows x64.*无需 Python.*试听不按键/);
+    const tutorial = page.getByRole("link", { name: "零基础教程" });
+    assert.equal(await tutorial.getAttribute("href"),
+      "https://github.com/chaly27yhy/nte-auto-music/blob/main/docs/quickstart.md");
+    assert(await page.locator(".ch-demo").isHidden());
+    await summary.click();
+    assert(await piano.isVisible() && await guitar.isHidden());
+    assert.equal(await sound.getAttribute("aria-pressed"), "false");
+    assert.deepEqual(await piano.locator("li").allTextContents(), ["1", "1", "5", "5", "6", "6", "5"]);
+    assert.equal(await piano.locator(".demo-keys").textContent(), "ASDFGHJ");
+    await step.click();
+    assert.equal(await piano.locator('[aria-current="step"]').textContent(), "1");
+    assert.equal(await currentKey.textContent(), "A");
+    await play.click();
+    assert.equal(await play.innerText(), "暂停");
+    await page.waitForFunction(() => document.querySelector(".demo-keys .is-active")?.textContent === "G");
+    await play.click();
+    assert.equal(await play.innerText(), "播放");
+    assert.equal(await piano.locator('[aria-current="step"]').textContent(), "5");
+    assert.equal(await page.evaluate(() => window.oscillators), 0, "Muted playback started an oscillator");
+    await checkLayout(page);
+    if (mobile) await screenshot("light");
+    await checkAccessibility(page);
+    assert.equal(await currentKey.textContent(), "G", "Pause should hold the current key");
+    await page.locator(".demo-reset").click();
+    assert.equal(await piano.locator(".is-active, [aria-current]").count(), 0);
+
+    // Changing modes during playback should cancel the timer and reset the score.
+    await play.click();
+    await page.locator("#guitar-tab").click();
+    assert.equal(await play.innerText(), "播放");
+    assert(await guitar.isVisible() && await piano.isHidden());
+    await step.click();
+    assert.equal(await guitar.locator(".demo-wheel").getAttribute("data-page"), "1");
+    assert.equal(await sector.textContent(), "C");
+    assert.equal(await guitar.locator(".demo-strum").getAttribute("data-direction"), "down");
+    await step.click();
+    assert.equal(await guitar.locator(".demo-wheel").getAttribute("data-page"), "2");
+    assert.equal(await sector.textContent(), "G7");
+    assert.equal(await guitar.locator(".demo-strum").getAttribute("data-direction"), "up");
+    assert.match(await guitar.locator(".demo-cue").textContent(), /T 翻页.*第 2 页.*G7/);
+    assert.equal(await guitar.evaluate(el => el.getAnimations({ subtree: true }).length), 0);
+    await checkLayout(page);
+    if (!mobile) await screenshot("dark");
+    if (!mobile) await tutorial.hover();
+    await checkAccessibility(page);
+    assert.equal(await sector.textContent(), "G7", "Old piano timer advanced the guitar");
+    await sound.click();
+    await page.locator('.demo-sound[aria-pressed="true"]').waitFor();
+    await step.click();
+    assert.equal(await sector.textContent(), "Am");
+    assert.match(await guitar.locator(".demo-cue").textContent(), /R 翻页.*第 1 页/);
+    assert.equal(await page.evaluate(() => window.oscillators), 3);
+    await sound.click();
+    await play.click();
+    await page.waitForFunction(() => document.querySelector(".demo-play span").textContent === "播放");
+    assert.equal(await sector.textContent(), "G");
+    assert.equal(await page.evaluate(() => window.oscillators), 3);
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    assert(await page.evaluate(() => {
+      const step = document.querySelector(".demo-step");
+      step.click(); // Wrap from G to C on the first page.
+      step.click();
+      return document.querySelector(".demo-wheel").getAnimations().length === 1;
+    }), "A page change should animate when motion is allowed");
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.locator("#guitar-tab").press("ArrowLeft");
+    assert(await page.locator('#piano-tab[aria-selected="true"]:focus').isVisible());
+    assert.equal(await currentKey.count(), 0);
+    await play.click();
+    await summary.click();
+    await summary.click();
+    assert.equal(await play.innerText(), "播放", "Closing the disclosure should pause playback");
+    assert.equal(page.url(), home + "#music");
+    await page.close();
+  }
+  assert.deepEqual(errors, []);
+  console.log("Music quickstart, piano playback, guitar page flips, sound and keyboard controls OK");
+}
+
 async function responsiveAssets(browser) {
   for (const density of [1, 2, 3]) {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: density });
@@ -586,24 +790,40 @@ async function responsiveAssets(browser) {
       });
     }, density), "Expected matching thumbnail density " + density);
     if (density === 1) {
-      for (const width of [390, 581, 600, 768, 781, 844, 932, 1025, 1366, 1920]) {
+      for (const width of [320, 390, 581, 600, 768, 781, 844, 932, 1025, 1366, 1920]) {
         await page.setViewportSize({ width, height: 800 });
         await heroContrast(page);
+        await page.locator(".theme-toggle").click();
+        await heroContrast(page);
+        await page.locator(".theme-toggle").click();
       }
     }
     await page.close();
   }
-  console.log("Thumbnail densities and hero text contrast OK");
+  console.log("Thumbnail densities and hero text contrast in both themes OK");
 }
 
 async function largeText(browser) {
   const page = await browser.newPage({ reducedMotion: "reduce" });
   await page.route("**/*", serveLocal);
   const session = await page.context().newCDPSession(page);
-  for (const [width, standard] of [[360,20], [320,24], [390,24], [320,32], [360,32], [390,32], [901,24], [1440,24]]) {
+  for (const [width, standard] of [
+    [360,20], [320,24], [390,24], [320,32], [360,32], [390,32], [901,24],
+    [1920,20], [1537,24], [1920,27], [1535,30], [1161,32], [1366,32], [1920,32], [1440,24]
+  ]) {
     await session.send("Page.setFontSizes", { fontSizes: { standard } });
-    await page.setViewportSize({ width, height: 800 });
+    await page.setViewportSize({ width, height: width > 1024 ? 1400 : 800 });
     await page.goto(home);
+    await page.evaluate(() => { document.querySelector(".ch-score-note").open = true; });
+    await checkLayout(page);
+    if (width > 1024) await heroContrast(page);
+    await page.locator(".theme-toggle").click();
+    await checkLayout(page);
+    if (width > 1024) await heroContrast(page);
+    await page.evaluate(() => document.querySelector("#guitar-tab").click());
+    await checkLayout(page);
+    await page.locator(".theme-toggle").click();
+    await checkLayout(page);
     await page.evaluate(() => {
       if (document.querySelector(".anime-more[aria-expanded=false]")) document.querySelector(".anime-more").click();
       for (const toggle of document.querySelectorAll(".contact-toggle")) toggle.click();
@@ -646,6 +866,18 @@ async function largeText(browser) {
       r.left >= 0 && r.right <= innerWidth;
   }), "Mascot controls should fit in landscape with large text");
   await page.close();
+
+  // A root font override changes rem-based content without changing media queries.
+  const enlarged = await browser.newPage({ reducedMotion: "reduce" });
+  await enlarged.route("**/*", serveLocal);
+  await enlarged.goto(home);
+  await enlarged.addStyleTag({ content: "html { font-size: 32px }" });
+  await enlarged.evaluate(() => { document.querySelector(".ch-score-note").open = true; });
+  for (const width of [320, 390, 480, 640, 800, 1366, 1920]) {
+    await enlarged.setViewportSize({ width, height: 900 });
+    await checkLayout(enlarged);
+  }
+  await enlarged.close();
   console.log("Large text OK");
 }
 
@@ -704,6 +936,7 @@ async function main() {
       page.on("requestfailed", req => errors.push(req.url()));
       await page.goto(home);
       await page.locator(".mascot.wink-ready").waitFor();
+      await checkLayout(page);
       assert(await page.evaluate(() => {
         const rect = document.querySelector(".mascot-button").getBoundingClientRect();
         const mobile = matchMedia("(max-width: 56.25em)").matches;
@@ -745,6 +978,8 @@ async function main() {
       await page.close();
       console.log(width + " × " + height + " OK");
     }
+    await themes(browser);
+    await musicDemo(browser);
     await largeText(browser);
     await readingPosition(browser);
     await readingCards(browser);
@@ -770,6 +1005,24 @@ async function main() {
       Number(el.textContent) === document.querySelectorAll(".interests-" +
         (el.dataset.count === "anime" ? "posters" : el.dataset.count) + " li").length)));
     assert(await plain.locator(".work-project").isVisible());
+    assert(await plain.locator(".theme-toggle").isHidden());
+    assert(await plain.locator(".ch-tool-card a[href$='/docs/quickstart.md']").isVisible());
+    await plain.locator(".ch-score-note summary").click();
+    assert(await plain.locator(".ch-score-note > p").isVisible());
+    assert(await plain.locator(".ch-demo").isHidden());
+    assert(await plain.locator(".demo-invite").isHidden());
+    for (const [width, size] of [[320,16], [390,32], [1366,32], [1920,24]]) {
+      await plain.setViewportSize({ width, height: 844 });
+      await plain.evaluate(size => { document.documentElement.style.fontSize = size + "px"; }, size);
+      assert(await plain.evaluate(() => {
+        const header = document.querySelector(".mast");
+        const inset = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
+        return document.documentElement.scrollWidth <= innerWidth &&
+          (getComputedStyle(header).position !== "sticky" || header.offsetHeight <= inset + 1);
+      }), "No-script navigation at " + width + "px / " + size + "px");
+    }
+    await plain.close();
+    console.log("JavaScript-disabled content and music explanation OK");
   } finally {
     await browser.close();
   }

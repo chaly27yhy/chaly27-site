@@ -124,6 +124,11 @@
 .interests a:is(:hover, :focus-visible) {color: var(--story-wine); text-decoration: underline; text-underline-offset: .2em}
 .interests-games a:is(:hover, :focus-visible) {border-color: #c695a5}
 .interests-posters a:is(:hover, :focus-visible) img {border-color: #c695a5}
+html[data-theme="dark"] :is(.interests-nav a, .anime-more, .interests-games a) {background: var(--card); border-color: var(--rule)}
+html[data-theme="dark"] :is(.interests-games, .interests-posters) img {background: var(--soft)}
+html[data-theme="dark"] :is(.interests-nav a, .anime-more):is(:hover, :focus-visible) {background: var(--mint-fill); border-color: var(--mint)}
+html[data-theme="dark"] .interests-games a:is(:hover, :focus-visible),
+html[data-theme="dark"] .interests-posters a:is(:hover, :focus-visible) img {border-color: var(--mint)}
 @media (max-width: 58rem) {
   .interests-columns {grid-template-columns: 1fr; gap: 2rem}
 }

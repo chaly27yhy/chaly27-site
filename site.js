@@ -8,10 +8,33 @@ function updateCopyrightYear() {
 }
 updateCopyrightYear();
 
+function initTheme() {
+  const root = document.documentElement;
+  const button = document.querySelector(".theme-toggle");
+  const color = document.querySelector('meta[name="theme-color"]');
+  function render() {
+    const dark = root.dataset.theme === "dark";
+    color.content = dark ? "#0e1422" : "#fbf8f6";
+    button.setAttribute("aria-pressed", String(dark));
+    button.title = dark ? "切换到浅色樱花" : "切换到海特洛之夜";
+    button.querySelector("use").setAttribute("href", dark ? "#i-sun" : "#i-moon");
+  }
+  button.addEventListener("click", () => {
+    root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+    render();
+    try {
+      localStorage.setItem("chaly27-theme", root.dataset.theme);
+    } catch { /* A private browsing session can still switch themes. */ }
+  });
+  render();
+  button.hidden = false;
+}
+initTheme();
+
 const menu = document.querySelector("#site-nav");
 const menuButton = document.querySelector(".menu-toggle");
 const mast = document.querySelector(".mast");
-const biliLink = mast.querySelector(".bili-link");
+const mastActions = mast.querySelector(".mast-actions");
 const navigation = Array.from(menu.querySelectorAll("a"));
 const destinations = navigation.map(link => document.querySelector(link.hash));
 const contactSection = document.getElementById("contact");
@@ -157,15 +180,15 @@ window.addEventListener("hashchange", () => {
 });
 function syncMenuLayout() {
   const expandedLayout = getComputedStyle(menuButton).display === "none";
-  const focused = document.activeElement === biliLink;
-  // Keep the external link and dropdown in visual Tab order at both widths.
+  const focused = document.activeElement;
+  // Keep both actions in visual Tab order when the navigation collapses.
   if (expandedLayout) {
     setMenu(false);
-    if (menu.nextElementSibling !== biliLink) menu.after(biliLink);
-  } else if (biliLink.nextElementSibling !== menuButton) {
-    menuButton.before(biliLink);
+    if (menu.nextElementSibling !== mastActions) menu.after(mastActions);
+  } else if (mastActions.nextElementSibling !== menuButton) {
+    menuButton.before(mastActions);
   }
-  if (focused && document.activeElement !== biliLink) biliLink.focus({ preventScroll: true });
+  if (mastActions.contains(focused) && document.activeElement !== focused) focused.focus({ preventScroll: true });
 }
 
 window.addEventListener("scroll", updateNavigation, { passive: true });
@@ -555,3 +578,212 @@ if (extraPosters.length) {
     updateNavigation();
   });
 }
+
+// Keep audio opt-in and local. Each beat has a short envelope, including
+// staggered notes for the strum. A single gain can silence the whole beat.
+function demoAudio(button) {
+  const Audio = window.AudioContext || window.webkitAudioContext;
+  let context;
+  let output;
+  let enabled = false;
+
+  function silence() {
+    if (output) output.gain.setTargetAtTime(0, context.currentTime, .008);
+    output = null;
+  }
+
+  if (Audio) {
+    button.hidden = false;
+    button.addEventListener("click", async () => {
+      silence();
+      try {
+        context ??= new Audio();
+        if (!enabled && context.state === "suspended") await context.resume();
+        enabled = !enabled;
+        button.setAttribute("aria-pressed", String(enabled));
+        button.querySelector("span").textContent = enabled ? "发声" : "静音";
+        button.title = enabled ? "关闭演示声音" : "开启演示声音";
+      } catch {
+        button.hidden = true;
+      }
+    });
+  }
+
+  function play(notes, duration) {
+    silence();
+    if (!enabled || context.state !== "running") return;
+    output = context.createGain();
+    output.connect(context.destination);
+    const now = context.currentTime;
+    notes.forEach((note, i) => {
+      const start = now + i * .035;
+      const oscillator = context.createOscillator();
+      const envelope = context.createGain();
+      oscillator.type = notes.length > 1 ? "triangle" : "sine";
+      oscillator.frequency.value = 440 * 2 ** ((note - 69) / 12);
+      envelope.gain.setValueAtTime(0, start);
+      envelope.gain.linearRampToValueAtTime(.12 / notes.length, start + .012);
+      envelope.gain.exponentialRampToValueAtTime(.0001, start + duration);
+      oscillator.connect(envelope).connect(output);
+      oscillator.start(start);
+      oscillator.stop(start + duration);
+    });
+  }
+  return { play, silence };
+}
+
+function initMusicDemo() {
+  const demo = document.querySelector(".ch-demo");
+  const details = demo.closest("details");
+  const tabs = [...demo.querySelectorAll('[role="tab"]')];
+  const play = demo.querySelector(".demo-play");
+  const keys = demo.querySelector(".demo-keys");
+  const wheel = demo.querySelector(".demo-wheel");
+  const strum = demo.querySelector(".demo-strum");
+  const audio = demoAudio(demo.querySelector(".demo-sound"));
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  const letters = "ASDFGHJ";
+  const pitches = [60, 62, 64, 65, 67, 69, 71];
+  const piano = [1, 1, 5, 5, 6, 6, 5].map(n => ({ label: n, notes: [pitches[n - 1]] }));
+  // The tool orders the six sectors clockwise from the top of each page.
+  const pages = [
+    ["G", "Am", "Bm", "C", "D", "Em"],
+    ["Cmaj7", "C7", "Cm7", "G7", "C9", "Cm9"]
+  ];
+  const guitar = [
+    { label: "C", page: 1, notes: [48, 52, 55] },
+    { label: "G7", page: 2, notes: [53, 50, 47, 43] },
+    { label: "Am", page: 1, notes: [45, 48, 52] },
+    { label: "G", page: 1, notes: [50, 47, 43] }
+  ];
+  const panels = tabs.map(tab => document.getElementById(tab.getAttribute("aria-controls")));
+  const scores = [piano, guitar];
+  let mode = 0;
+  let index = -1;
+  let timer;
+
+  for (const letter of letters) {
+    const key = document.createElement("span");
+    key.textContent = letter;
+    keys.append(key);
+  }
+  scores.forEach((score, i) => {
+    const list = panels[i].querySelector(".demo-steps");
+    for (const beat of score) {
+      const item = document.createElement("li");
+      item.textContent = beat.label;
+      list.append(item);
+    }
+  });
+
+  function showKeyboard(beat) {
+    const active = beat ? beat.label - 1 : -1;
+    [...keys.children].forEach((key, i) => key.classList.toggle("is-active", i === active));
+    if (!beat) return "点「单步」，看每个音对应哪个键。";
+    if (!reducedMotion.matches) {
+      keys.children[active].animate?.([{ transform: "translateY(4px)" }, { transform: "none" }], 180);
+    }
+    return `简谱 ${beat.label} → 按下 ${letters[active]} 键`;
+  }
+
+  function showWheel(beat) {
+    const page = beat?.page || 1;
+    const previous = Number(wheel.dataset.page);
+    const labels = pages[page - 1];
+    wheel.dataset.page = page;
+    wheel.querySelector(".demo-page").textContent = `第 ${page} 页`;
+    wheel.setAttribute("aria-label", `和弦圆盘第 ${page} 页，从上方顺时针依次为 ${labels.join("、")}`);
+    wheel.querySelectorAll("g").forEach((sector, i) => {
+      sector.querySelector("text").textContent = labels[i];
+      sector.classList.toggle("is-active", labels[i] === beat?.label);
+    });
+    if (beat && previous !== page && !reducedMotion.matches) {
+      const angle = page > previous ? -65 : 65;
+      wheel.animate?.([{ transform: `perspective(24rem) rotateY(${angle}deg)` }, { transform: "none" }], 280);
+    }
+    const up = index % 2 === 1;
+    strum.dataset.direction = !beat ? "" : up ? "up" : "down";
+    const direction = up ? "上扫" : "下扫";
+    strum.querySelector("span").textContent = beat ? `第 ${index + 1} 拍` : "等待扫弦";
+    strum.querySelector("strong").textContent = beat ? (up ? "↑ 上扫" : "↓ 下扫") : "";
+    if (!beat) return "点「单步」，看程序怎样翻页选和弦。";
+    const action = previous === page ? "" : page > previous ? "T 翻页 → " : "R 翻页 → ";
+    return `${action}第 ${page} 页 → ${beat.label} → ${direction}`;
+  }
+
+  function render() {
+    const panel = panels[mode];
+    const score = scores[mode];
+    const beat = score[index];
+    panel.querySelectorAll("li").forEach((item, i) => {
+      if (i === index) item.setAttribute("aria-current", "step");
+      else item.removeAttribute("aria-current");
+    });
+    const cue = score === piano ? showKeyboard(beat) : showWheel(beat);
+    panel.querySelector(".demo-cue").textContent = beat ? `${index + 1} / ${score.length}　${cue}` : cue;
+  }
+
+  function setPlaying(playing) {
+    clearTimeout(timer);
+    timer = null;
+    if (!playing) audio.silence();
+    play.querySelector("span").textContent = playing ? "暂停" : "播放";
+    play.querySelector("use").setAttribute("href", playing ? "#i-pause" : "#i-play");
+    // Announce individual steps on demand, without queuing a rapid stream of speech.
+    panels[mode].querySelector(".demo-cue").setAttribute("aria-live", playing ? "off" : "polite");
+  }
+
+  function advance(automatic) {
+    const score = scores[mode];
+    index = (index + 1) % score.length;
+    const last = index === score.length - 1;
+    const duration = score === guitar ? 1100 : last ? 1200 : 600;
+    render();
+    audio.play(score[index].notes, duration / 1000 * .9);
+    if (automatic) timer = setTimeout(() => last ? setPlaying(false) : advance(true), duration);
+  }
+
+  function reset() {
+    setPlaying(false);
+    index = -1;
+    render();
+  }
+
+  function selectTab(i) {
+    if (mode === i) return;
+    mode = i;
+    tabs.forEach((tab, j) => {
+      tab.tabIndex = j === mode ? 0 : -1;
+      tab.setAttribute("aria-selected", String(j === mode));
+      panels[j].hidden = j !== mode;
+    });
+    reset();
+  }
+  tabs.forEach((tab, i) => {
+    tab.addEventListener("click", () => selectTab(i));
+    tab.addEventListener("keydown", event => {
+      const next = { ArrowLeft: 1 - i, ArrowRight: 1 - i, Home: 0, End: 1 }[event.key];
+      if (next === undefined) return;
+      event.preventDefault();
+      selectTab(next);
+      tabs[next].focus();
+    });
+  });
+  play.addEventListener("click", () => {
+    if (timer) return setPlaying(false);
+    setPlaying(true);
+    advance(true);
+  });
+  demo.querySelector(".demo-step").addEventListener("click", () => {
+    setPlaying(false);
+    advance(false);
+  });
+  demo.querySelector(".demo-reset").addEventListener("click", reset);
+  details.addEventListener("toggle", () => { if (!details.open) setPlaying(false); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) setPlaying(false); });
+  window.addEventListener("pagehide", () => setPlaying(false));
+  reset();
+  details.querySelector(".demo-invite").hidden = false;
+  demo.hidden = false;
+}
+initMusicDemo();
