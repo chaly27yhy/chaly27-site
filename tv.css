@@ -41,8 +41,6 @@
 .tv-caption .tv-medium { color: var(--rose); font-size: .83rem; font-weight: 650; }
 .tv-links { display: flex; flex-wrap: wrap; column-gap: 1.2rem; margin-top: .35rem; }
 .tv-caption a { display: inline-flex; align-items: center; min-height: 2.75rem; color: #83435c; font-size: .91rem; text-decoration: underline; text-decoration-color: #c8a0af; text-underline-offset: .24em; }
-.tv-link-status { display: block; font-size: .85rem; color: var(--muted); overflow-wrap: anywhere; }
-.tv-link-status input { display: block; width: 100%; min-width: 0; font: inherit; padding: .45rem; color: var(--ink); border: 1px solid #ca95a8; border-radius: .35rem; }
 .tv-caption a:hover { text-decoration-color: currentColor; }
 .tv-print:is(:hover, :focus-visible) .tv-zoom { background: #fff9fb; color: #492d3a; }
 @media (max-width: 37.5em) {

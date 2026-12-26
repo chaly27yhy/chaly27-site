@@ -26,7 +26,7 @@ function renderCard(item, kind, indent) {
     lines.push(`  ${name}${escapeHtml(description)}`,
       '  <svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>');
   } else {
-    if (!/^[\w-]+\.(webp|png|jpe?g|avif)$/i.test(image) ||
+    if (!/^[\w-]+\.(webp|png|jpe?g|avif|ico)$/i.test(image) ||
         !existsSync(new URL(`assets/interests/${image}`, root))) {
       throw new Error(`请检查封面文件 assets/interests/${image}`);
     }
@@ -63,19 +63,38 @@ for (const kind of ["games", "clips", "anime"]) {
   output = output.replace(counter, `<span data-count="${kind}">${items.length}</span>`);
 }
 
-// Keep one file per asset. Ignore checkout line endings when computing cache keys.
+// Hash images as raw bytes. Only text assets should ignore checkout line endings.
+const hashes = new Map();
+function versionAsset(_, prefix, path) {
+  if (!hashes.has(path)) {
+    const bytes = readFileSync(new URL(path, root));
+    const content = /\.(?:css|js)$/i.test(path) ? bytes.toString("utf8").replaceAll("\r\n", "\n") : bytes;
+    hashes.set(path, createHash("sha256").update(content).digest("hex").slice(0, 12));
+  }
+  return prefix + path + "?v=" + hashes.get(path);
+}
+
 const asset = /(<(?:link|script)\b[^>]*?\s(?:href|src)=["'])((?:\.\/)?(?:[\w-]+\/)*[\w.-]+\.(?:css|js))(?:\?v=[\w.-]*)?(?=["'])/gi;
-const page = output.replace(asset, (_, prefix, path) => {
-  const content = readFileSync(new URL(path, root), "utf8").replaceAll("\r\n", "\n");
-  const hash = createHash("sha256").update(content).digest("hex").slice(0, 12);
-  return prefix + path + "?v=" + hash;
-});
+const imageAttribute = /(\s(?:src|href|data-src|srcset|imagesrcset)\s*=\s*)(["'])(.*?)\2/gis;
+const imageUrl = /^(\s*)((?:\.\/)?assets\/(?:[\w-]+\/)*[\w.-]+\.(?:webp|png|jpe?g|avif|ico))(?:\?v=[\w.-]*)?(?=\s|$)/i;
+
+function updateImages(html, replace) {
+  return html.replace(imageAttribute, (_, attr, quote, value) => {
+    const candidates = /srcset/i.test(attr) ? value.split(",") : [value];
+    const updated = candidates.map(candidate => candidate.replace(imageUrl, replace));
+    return attr + quote + updated.join(",") + quote;
+  });
+}
+
+// Run after rendering so static images and generated covers use the same keys.
+const page = updateImages(output.replace(asset, versionAsset), versionAsset);
 
 if (page === source) {
   console.log("页面内容和资源缓存标识已同步");
 } else if (process.argv.includes("--check")) {
-  if (source !== output) console.error("游戏、录屏或番单与数据文件不一致");
-  if (output !== page) console.error("样式或脚本的缓存标识需要更新");
+  const withoutImageKeys = html => updateImages(html, "$1$2");
+  if (withoutImageKeys(source) !== withoutImageKeys(output)) console.error("游戏、录屏或番单与数据文件不一致");
+  else console.error("样式、脚本或图片的缓存标识需要更新");
   console.error("请运行 node scripts/build.mjs 并保存更新后的 index.html");
   process.exitCode = 1;
 } else {

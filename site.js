@@ -190,33 +190,6 @@ menuButton.hidden = false;
 syncMenuLayout();
 updateNavigation();
 
-const permalink = document.querySelector(".tv-permalink");
-const linkStatus = document.querySelector(".tv-link-status");
-permalink.textContent = "复制链接";
-permalink.setAttribute("aria-label", "复制链接，分享我的小电视");
-let linkTimer;
-permalink.addEventListener("click", async event => {
-  if (!isPlainClick(event)) return;
-  event.preventDefault();
-  const url = new URL(permalink.hash, document.querySelector('link[rel="canonical"]').href).href;
-  clearTimeout(linkTimer);
-  try {
-    await navigator.clipboard.writeText(url);
-    linkStatus.textContent = "已复制小电视链接";
-    linkTimer = setTimeout(() => { linkStatus.textContent = ""; }, 3000);
-  } catch {
-    const input = document.createElement("input");
-    input.readOnly = true;
-    input.value = url;
-    input.setAttribute("aria-label", "我的小电视直达链接");
-    linkStatus.textContent = "链接已选中，可以手动复制";
-    linkStatus.append(input);
-    input.focus();
-    input.select();
-    input.addEventListener("blur", () => { linkStatus.textContent = ""; }, { once: true });
-  }
-});
-
 const mascot = document.querySelector(".mascot");
 const mascotButton = mascot.querySelector(".mascot-button");
 const mascotReset = mascot.querySelector(".mascot-reset");
@@ -224,25 +197,95 @@ const message = mascot.querySelector(".mascot-message");
 const speech = mascot.querySelector(".mascot-bubble");
 const wink = mascot.querySelector(".mascot-wink");
 const replies = {
-  home: ["路过就坐会儿 ( ´ ▽ ` )ﾉ", "我系茶理，叫我茶茶也行～"],
-  showcase: ["求生那 68 块钱，我到现在还记得233", "仔细看，车顶上还有一位～"],
-  workbench: ["点开示例，能看到薄荷的生日和图鉴来源～", "断了网也能查资料、比角色属性哦～"],
-  tv: ["小电视一共拼了 702 枚表情，干杯 🍻", "放大看看，能认出香草和巧克力嘛？"],
-  music: ["《成都》里那把吉他，是程序替我弹的", "先说好，钢琴可不是我亲手弹的233"],
-  games: ["有空一起打局求生？", "说起来，我的 Steam 号还是为了求生注册的～"],
-  clips: ["这几段都是摸鱼时录下来的～", "要不要翻翻这些摸鱼录屏？"],
-  anime: ["在游戏展柜和番单里都能找到海王星", "看过琴里和四糸乃，应该猜到我追过《约战》了吧～"],
-  journal: ["我以前发的视频，署名还是「茶茶」", "这里是以前的茶茶，轻点翻哈233"],
-  contact: ["来找我玩的话，记得说是从小站来的呀～", "点「复制」就行，不用先点「查看」哦～"]
+  home: [
+    "路过就坐会儿 ( ´ ▽ ` )ﾉ",
+    "我系茶理，叫我茶茶也行～",
+    "想看游戏、小工具还是追番？点上面直达就行～",
+    "樱花瓣落下来的时候，记得摸摸我呀～"
+  ],
+  showcase: [
+    "求生那 68 块钱，我到现在还记得233",
+    "仔细看，车顶上还有一位～",
+    "那把纯白 AK 真的是当年贴图卡出来的，绝版纪念",
+    "展柜里放的都是我最喜欢翻出来回忆的截图和录像"
+  ],
+  workbench: [
+    "点开示例，能看到薄荷的生日和图鉴来源～",
+    "断了网也能查资料、比角色属性哦～",
+    "薄荷猫趴在天台上看书，旁边那盏暖灯超治愈对吧～",
+    "不想配大模型 API 也没关系，本地直查照样好用",
+    "每条回答都会附上原文出处，还能多源并排对照～",
+    "想查卡池截止时间？翻翻工具里的版本时间线就行",
+    "这是和 AI 一起做的《异环》桌面查资料工具，免安装打开就能用"
+  ],
+  tv: [
+    "小电视一共拼了 702 枚表情，干杯 🍻",
+    "放大看看，能认出香草和巧克力嘛？",
+    "27 列 26 行，当年摆这个 Steam 展柜花了好多心思～"
+  ],
+  music: [
+    "《成都》里那把吉他，是程序替我弹的",
+    "先说好，钢琴可不是我亲手弹的233",
+    "纯 Python 写的自动弹奏工具，试听模式下不会乱按键哦",
+    "钢琴 36 键和吉他圆盘都能跑，想试的话去下面看工具～"
+  ],
+  games: [
+    "有空一起打局求生？",
+    "说起来，我的 Steam 号还是为了求生注册的～",
+    "Apex 那张小水怪封面，是不是比以前清爽好多？",
+    "新入坑的《异环》也放进游戏库啦，还有配套小工具～"
+  ],
+  clips: [
+    "这几段都是摸鱼时录下来的～",
+    "要不要翻翻这些摸鱼录屏？",
+    "把喵喵卫士放上风扇那段，我每次看都想笑233",
+    "家里那只安魂曲好像真的被我养死了……"
+  ],
+  anime: [
+    "在游戏展柜和番单里都能找到海王星",
+    "看过琴里和四糸乃，应该猜到我追过《约战》了吧～",
+    "点「展开全部」还能看到后面几部补过的老番哦",
+    "《碧蓝之海》是真的笑到肚子疼，强烈安利！"
+  ],
+  journal: [
+    "我以前发的视频，署名还是「茶茶」",
+    "这里是以前的茶茶，轻点翻哈233",
+    "翻翻 2018 年的旧录像，感觉时间过得好快呀"
+  ],
+  contact: [
+    "来找我玩的话，记得说是从小站来的呀～",
+    "点「复制」就行，不用先点「查看」哦～",
+    "也可以顺手逛逛我的 B 站、Steam 和 GitHub 主页～"
+  ]
 };
-const greetings = ["慢慢逛，我在这儿陪你～", "又被你戳了一下 (｡･ω･｡)ﾉ"];
-let remainingReplies = [];
+const greetings = [
+  "慢慢逛，我在这儿陪你～",
+  "又被你戳了一下 (｡･ω･｡)ﾉ",
+  "我是茶理的小看板娘，无聊可以多点我几下～",
+  "拖我去别的地方逛逛也行，点「回到原位」就能回来～",
+  "今天的你也在摸鱼吗？233",
+  "逛累了就歇会儿，这里随时欢迎回来～"
+];
+const allReplies = [...new Set([...Object.values(replies).flat(), ...greetings])];
+let remainingAutoReplies = [];
+let remainingGlobalReplies = [];
 let lastTopic;
 let lastReply = "";
 let winkTimer;
 let speechTimer;
 let greetingTimer;
 const greetedTopics = new Set();
+
+function pickWithoutRepeat(pool, remaining) {
+  let deck = remaining;
+  if (!deck.length) deck = [...pool];
+  const choices = deck.filter(reply => reply !== lastReply);
+  const candidates = choices.length ? choices : pool;
+  const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+  const index = deck.indexOf(chosen);
+  if (index !== -1) deck.splice(index, 1);
+  return { chosen, deck };
+}
 
 function replyTopic() {
   if (readingPosition?.section === tvExhibit) return "tv";
@@ -255,22 +298,26 @@ function replyTopic() {
 
 function nextReply(automatic) {
   const topic = replyTopic();
-  const specific = replies[topic];
-  // Start each new section with its own line, then mix in the general greetings.
-  if (topic !== lastTopic || !remainingReplies.length) {
-    remainingReplies = [...specific, ...greetings];
+  // Manual click picks randomly from the global pool across all sections.
+  if (!automatic) {
+    const result = pickWithoutRepeat(allReplies, remainingGlobalReplies);
+    remainingGlobalReplies = result.deck;
+    lastTopic = topic;
+    lastReply = result.chosen;
+    return lastReply;
   }
   // Keep the invitation short. The longer tips are available on tap.
-  if (automatic && topic === "contact") {
+  if (topic === "contact") {
     lastTopic = topic;
     lastReply = "来找我玩呀～";
     return lastReply;
   }
-  const pool = topic === lastTopic ? remainingReplies : specific;
-  const choices = pool.filter(reply => reply !== lastReply);
+  const specific = replies[topic];
+  if (topic !== lastTopic) remainingAutoReplies = [...specific];
+  const result = pickWithoutRepeat(specific, remainingAutoReplies);
+  remainingAutoReplies = result.deck;
   lastTopic = topic;
-  lastReply = choices[Math.floor(Math.random() * choices.length)];
-  remainingReplies.splice(remainingReplies.indexOf(lastReply), 1);
+  lastReply = result.chosen;
   return lastReply;
 }
 

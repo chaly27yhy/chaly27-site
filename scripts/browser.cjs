@@ -28,7 +28,7 @@ async function serveLocal(route) {
     return route.fulfill({ status: 404, path: resolve(__dirname, "../404.html") });
   }
   if (file === "contact.js") return route.fulfill({ contentType: "text/javascript", body: contactScript });
-  if (!/^[\w/-]+\.(html|js|css|webp|png|jpe?g|avif|xml)$/i.test(file)) return route.abort();
+  if (!/^[\w/-]+\.(html|js|css|webp|png|jpe?g|avif|ico|xml)$/i.test(file)) return route.abort();
   await route.fulfill({ path: resolve(__dirname, "..", file) });
 }
 
@@ -251,20 +251,28 @@ async function automaticReplies(browser, touch) {
     await page.clock.runFor(ms);
     return bubble.textContent();
   };
-  // The virtual clock drives JS timers, but the browser still dispatches
-  // fragment navigation and scrolling on its own rendering frames.
-  const jump = id => page.evaluate(id => new Promise(resolve => {
-    const from = scrollY;
-    let scrolled = false;
-    const noteScroll = () => { scrolled = true; };
-    window.addEventListener("scroll", noteScroll, { once: true });
-    window.addEventListener("hashchange", () => {
-      window.removeEventListener("scroll", noteScroll);
-      if (scrolled || from === scrollY) resolve();
-      else window.addEventListener("scroll", () => resolve(), { once: true });
-    }, { once: true });
-    location.hash = id;
-  }), id);
+  // The page clock also pauses window.requestAnimationFrame. Playwright's raf
+  // polling follows real frames so late scroll events can reset the greeting timer.
+  const waitForStableSection = id => page.waitForFunction(state => {
+    const { top, height } = document.getElementById(state.id).getBoundingClientRect();
+    if (state.y === scrollY && state.top === top && state.height === height) {
+      return ++state.stableFrames >= 2;
+    }
+    Object.assign(state, { y: scrollY, top, height, stableFrames: 0 });
+    return false;
+  }, { id }, { polling: "raf" });
+  const jump = async id => {
+    await page.evaluate(id => new Promise(resolve => {
+      if (location.hash === "#" + id) return resolve();
+      window.addEventListener("hashchange", () => resolve(), { once: true });
+      location.hash = id;
+    }), id);
+    await waitForStableSection(id);
+  };
+  const scrollToSection = async id => {
+    await page.evaluate(id => document.getElementById(id).scrollIntoView({ behavior: "instant" }), id);
+    await waitForStableSection(id);
+  };
   const greet = async (id, pattern) => {
     await jump(id);
     assert.equal(await readAfter(1750), "", "No early greeting for " + id);
@@ -278,34 +286,30 @@ async function automaticReplies(browser, touch) {
     }), "Keep the greeting within its bubble");
   };
   assert.equal(await readAfter(1850), "");
-  assert.match(await readAfter(250), /路过|我系茶理/);
+  assert.match(await readAfter(250), /路过|我系茶理|直达|樱花/);
   assert.equal(await readAfter(4600), "", "Greeting should time out");
   await jump("showcase");
   assert.equal(await readAfter(1200), "");
-  await greet("music", /成都|钢琴/);
+  await greet("music", /成都|钢琴|Python|试听|圆盘/);
   // Scroll without changing the hash. A skipped topic remains eligible.
-  const scrollToSection = id => page.evaluate(id => new Promise(resolve => {
-    window.addEventListener("scroll", () => resolve(), { once: true });
-    document.getElementById(id).scrollIntoView({ behavior: "instant" });
-  }), id);
   await scrollToSection("showcase");
   assert.equal(await readAfter(1000), "");
-  assert.match(await readAfter(1200), /车顶|68/);
+  assert.match(await readAfter(1200), /车顶|68|纯白 AK|展柜/);
   await scrollToSection("music");
   assert.equal(await readAfter(2500), "", "Do not repeat a greeting on return");
   const button = page.locator(".mascot-button");
   if (touch) await button.tap();
   else await button.click();
-  assert.match(await bubble.textContent(), /成都|钢琴/);
+  assert((await bubble.textContent()).trim().length > 0, "Manual click should show a reply");
   assert(await page.locator(".mascot-hint").isVisible());
   await bubble.click();
-  await greet("workbench", /薄荷|断了网/);
-  await greet("tv", /小电视|香草/);
-  await greet("games-title", /求生/);
-  await greet("clips-title", /手游|摸鱼/);
-  await greet("anime-title", /海王星|约战/);
-  await greet("journal", /茶茶/);
-  await greet("contact", /找我|复制/);
+  await greet("workbench", /薄荷|断了网|薄荷猫|大模型|原文出处|版本时间线|《异环》桌面/);
+  await greet("tv", /小电视|香草|702|27 列/);
+  await greet("games-title", /求生|小水怪|《异环》/);
+  await greet("clips-title", /摸鱼|喵喵卫士|安魂曲/);
+  await greet("anime-title", /海王星|约战|老番|碧蓝之海/);
+  await greet("journal", /茶茶|2018/);
+  await greet("contact", /找我|复制|主页/);
   await assertContactsHidden(page);
   assert(await page.evaluate(() => [...document.querySelectorAll(".contact-list button")].every(btn => {
     const r = btn.getBoundingClientRect();
@@ -317,11 +321,11 @@ async function automaticReplies(browser, touch) {
     await menu.tap();
     assert.equal(await readAfter(2400), "", "Do not interrupt the open menu");
     await menu.tap();
-    assert.match(await readAfter(2300), /路过|我系茶理/);
+    assert.match(await readAfter(2300), /路过|我系茶理|直达|樱花/);
     await bubble.tap();
     await jump("music");
     await button.tap();
-    assert.match(await bubble.textContent(), /成都|钢琴/);
+    assert((await bubble.textContent()).trim().length > 0, "Manual tap should show a reply");
     await bubble.tap();
     assert.equal(await readAfter(2400), "", "An early tap should replace the automatic greeting");
     const session = await page.context().newCDPSession(page);
@@ -526,10 +530,8 @@ async function shortcuts(page) {
   }));
   const button = page.locator(".mascot-button");
   const bubble = page.locator(".mascot-bubble");
-  for (const [id, expected] of [
-    ["workbench", /薄荷|断了网/], ["tv", /小电视|香草/], ["music", /成都|钢琴/],
-    ["games-title", /求生/], ["clips-title", /手游|摸鱼/], ["anime-title", /海王星|约战/],
-    ["journal", /茶茶/], ["contact", /找我|复制/]
+  for (const id of [
+    "workbench", "tv", "music", "games-title", "clips-title", "anime-title", "journal", "contact"
   ]) {
     if (id.endsWith("-title")) {
       await navigate(page, "interests");
@@ -547,20 +549,25 @@ async function shortcuts(page) {
     }, id);
     assert.equal(await bubble.textContent(), "", "Do not greet before the visitor settles on a section");
     await button.click();
-    assert.match(await bubble.textContent(), expected);
+    assert((await bubble.textContent()).trim().length > 0, "Manual click should speak a reply on " + id);
     assert(await page.locator(".mascot-hint").isVisible());
     await bubble.click();
   }
-  await page.goto(home + "#tv");
-  await page.evaluate(() => Object.defineProperty(navigator, "clipboard", {
-    value: { writeText: async text => { window.shareTest = text; } }, configurable: true
-  }));
-  await page.locator(".tv-permalink").click();
-  assert(await page.evaluate(() => window.shareTest === document.querySelector('link[rel="canonical"]').href + "#tv"));
-  await page.evaluate(() => { navigator.clipboard.writeText = async () => { throw Error("Denied"); }; });
-  await page.locator(".tv-permalink").click();
-  assert(await page.locator(".tv-link-status input").evaluate(el =>
-    el.value === window.shareTest && el.selectionStart === 0 && el.selectionEnd === el.value.length));
+  // Clicking repeatedly from #home should draw from the global pool without immediate repeats.
+  await navigate(page, "home");
+  const seen = new Set();
+  let previous = "";
+  for (let i = 0; i < 12; i++) {
+    await button.click();
+    const text = (await bubble.textContent()).trim();
+    assert(text.length > 0 && text !== previous, "Manual clicks should not immediately repeat");
+    previous = text;
+    seen.add(text);
+    await bubble.click();
+  }
+  assert(seen.size >= 8, "Global click pool should vary across clicks");
+  assert([...seen].some(text => !/路过|我系茶理|直达|樱花/.test(text)),
+    "Manual clicks on #home should include lines from other sections");
 }
 
 async function responsiveAssets(browser) {
@@ -573,7 +580,10 @@ async function responsiveAssets(browser) {
       const images = [...document.querySelectorAll(".showcase-voices img, .ch-record img")];
       images.forEach(img => { img.loading = "eager"; });
       await Promise.all(images.map(img => img.decode()));
-      return images.length === 5 && images.every(img => img.currentSrc.endsWith("-" + density + "x.webp"));
+      return images.length === 5 && images.every(img => {
+        const url = new URL(img.currentSrc);
+        return url.pathname.endsWith("-" + density + "x.webp") && /^[a-f0-9]{12}$/.test(url.searchParams.get("v"));
+      });
     }, density), "Expected matching thumbnail density " + density);
     if (density === 1) {
       for (const width of [390, 581, 600, 768, 781, 844, 932, 1025, 1366, 1920]) {
