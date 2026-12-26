@@ -7,5 +7,5 @@
   { "title": "战地 1", "image": "battlefield-1.webp", "url": "https://store.steampowered.com/app/1238840/" },
   { "title": "生化危机系列", "image": "resident-evil-2.webp", "alt": "生化危机 2 封面", "url": "https://store.steampowered.com/curator/34827950-Resident-Evil/" },
   { "title": "侠盗猎车手（GTA）系列", "image": "gta-v.webp", "alt": "Grand Theft Auto V 封面", "label": "侠盗猎车手（GTA）系列，查看 GTA V 增强版的 Steam 商店页", "url": "https://store.steampowered.com/app/3240220/" },
-  { "title": "异环", "image": "nte.webp", "alt": "异环薄荷猫封面", "url": "https://yh.wanmei.com/" }
+  { "title": "异环", "image": "nte.webp", "alt": "异环官方封面", "url": "https://yh.wanmei.com/" }
 ]

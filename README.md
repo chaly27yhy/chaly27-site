@@ -2,9 +2,9 @@
 
 我系茶理 chaly27，之前常用的 ID 是「茶茶」。以前发过的游戏视频、舍不得删的 Steam 截图，还有追番记录，都收在这里。
 
-也留了个角落，演示我和 AI 一起折腾出来的《异环》知识助手 2.0。断了网也能查资料、比角色属性、看版本时间线，还能对照不同来源的说法。
+也留了个角落，演示我和 AI 一起做的《异环》知识助手。断了网也能查资料、比角色属性、看版本时间线，还能对照不同来源的说法。
 
-「一起听」里的《海阔天空》和《成都》，是我用[《异环》自动弹奏工具](https://github.com/chaly27yhy/nte-auto-music)录的。想看看程序怎么按琴键、扫吉他弦，可以去「AI 工作台」看源码，也可以在「一起听」展开「程序怎么替我弹琴？」。
+「一起听」里的《海阔天空》和《成都》，是我用[《异环》自动弹奏工具](https://github.com/chaly27yhy/nte-auto-music)录的，三张唱片下方也直接放了开源工具入口和演奏原理说明。
 
 [逛逛小站](https://chaly27yhy.github.io/chaly27-site/) · [游戏与追番](https://chaly27yhy.github.io/chaly27-site/#interests) · [联系我](https://chaly27yhy.github.io/chaly27-site/#contact)
 
