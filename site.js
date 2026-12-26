@@ -287,8 +287,7 @@ const greetings = [
   "拖我去别的地方逛逛也行，点「回到原位」就能回来～",
   "今天的你也在摸鱼吗？",
   "逛累了就歇会儿，这里随时欢迎回来～",
-  "每点我一下，我都会从全站语录里随机挑一句给你听哦",
-  "偷偷告诉你，其实用方向键也能带我满屏跑，按 Home 键归位～"
+  "每点我一下，我都会从全站语录里随机挑一句给你听哦"
 ];
 const allReplies = [...new Set([...Object.values(replies).flat(), ...greetings])];
 let remainingAutoReplies = [];
