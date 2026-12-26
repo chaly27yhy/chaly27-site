@@ -20,6 +20,7 @@ VOID = set("area base br col embed hr img input link meta param source track wbr
 HOSTS = {
     "chaly27yhy.github.io", "github.com", "m.wywyx.com", "www.wywyx.com",
     "space.bilibili.com", "www.bilibili.com", "steamcommunity.com", "store.steampowered.com",
+    "yh.wanmei.com",
 }
 
 

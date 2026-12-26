@@ -30,6 +30,19 @@
 .ch-score-note summary { width: fit-content; min-height: 2.75rem; padding-block: .65rem; color: var(--story-wine); cursor: pointer; }
 .ch-score-note summary:hover { text-decoration: underline; text-underline-offset: .2em; }
 .ch-score-note p { max-width: 40rem; margin: .3rem 0 0; padding-left: .85rem; border-left: 2px solid #d8b0be; color: var(--story-muted); line-height: 1.8; }
+.ch-score-note .ch-score-link { margin-top: 0; }
+.ch-score-link a {
+  display: inline-flex;
+  align-items: center;
+  min-height: max(44px, 2.75rem);
+  max-width: 100%;
+  color: var(--story-wine);
+  text-decoration: underline;
+  text-underline-offset: .2em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.ch-score-link a:focus-visible { outline: 3px solid var(--story-wine); outline-offset: 3px; }
 .ch-journal { padding-block: clamp(2.75rem, 6vw, 5.25rem); }
 
 .ch-albums,
