@@ -394,14 +394,15 @@ function positionReply() {
   // When the contact buttons reach the mascot, stack the short invitation
   // in the same gutter. Very short screens only have room to the left.
   if (beside && lastTopic === "contact") {
-    const list = contactSection.querySelector(".contact-list").getBoundingClientRect();
-    if (list.top < rect.bottom && list.bottom > rect.top) {
+    const list = contactSection.querySelector(".contact-list")?.getBoundingClientRect();
+    if (list && list.top < rect.bottom && list.bottom > rect.top) {
       message.classList.add("vertical");
       if (list.right <= rect.left && rect.top - mast.offsetHeight >= message.offsetHeight + 14) {
         beside = false;
       } else {
         message.classList.remove("vertical");
-        edge = Math.min(edge, contactSection.querySelector(".contact-toggle").getBoundingClientRect().left);
+        const toggle = contactSection.querySelector(".contact-toggle");
+        if (toggle) edge = Math.min(edge, toggle.getBoundingClientRect().left);
       }
     }
   }
@@ -586,6 +587,7 @@ function demoAudio(button) {
   let context;
   let output;
   let enabled = false;
+  let resuming = false;
 
   function silence() {
     if (output) output.gain.setTargetAtTime(0, context.currentTime, .008);
@@ -596,22 +598,32 @@ function demoAudio(button) {
     button.hidden = false;
     button.addEventListener("click", async () => {
       silence();
+      // Share one pending resume. Every click still changes the requested state.
+      enabled = !enabled;
+      if (resuming) return;
       try {
         context ??= new Audio();
-        if (!enabled && context.state === "suspended") await context.resume();
-        enabled = !enabled;
+        if (enabled && context.state === "suspended") {
+          resuming = true;
+          await context.resume();
+        }
         button.setAttribute("aria-pressed", String(enabled));
         button.querySelector("span").textContent = enabled ? "发声" : "静音";
         button.title = enabled ? "关闭演示声音" : "开启演示声音";
       } catch {
-        button.hidden = true;
+        if (enabled) {
+          enabled = false;
+          button.hidden = true;
+        }
+      } finally {
+        resuming = false;
       }
     });
   }
 
   function play(notes, duration) {
     silence();
-    if (!enabled || context.state !== "running") return;
+    if (!enabled || resuming || context.state !== "running") return;
     output = context.createGain();
     output.connect(context.destination);
     const now = context.currentTime;

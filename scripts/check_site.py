@@ -1,7 +1,8 @@
-"""Check the static page offline. Use --links to also probe public pages."""
+"""Check the tracked site sources or a packaged site offline."""
 
 import argparse
 import re
+import subprocess
 import time
 import zlib
 from base64 import b64decode
@@ -13,6 +14,12 @@ from pathlib import Path
 from urllib.parse import unquote, urldefrag, urljoin, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
+PRIVATE_FILE = "SITE-MAINTENANCE.local.md"
+REQUIRED = {
+    "index.html", "404.html", "robots.txt", "sitemap.xml", "site.css", "site.js",
+    "contact.css", "contact.js", "preview.css", "assets/preview.js", "stories.css",
+    "interests.css", "showcase.css", "tv.css",
+}
 SITE_PATH = "/chaly27-site/"
 SITEMAP = "Sitemap: https://chaly27yhy.github.io/chaly27-site/sitemap.xml"
 VOID = set("area base br col embed hr img input link meta param source track wbr".split())
@@ -22,24 +29,106 @@ HOSTS = {
     "space.bilibili.com", "www.bilibili.com", "steamcommunity.com", "store.steampowered.com",
     "yh.wanmei.com",
 }
+CONTACTS = re.compile(r"\bconst\s+contacts\s*=\s*\{([^{}]*)\}\s*;")
+ENTRY = re.compile(r"""['"]?\b(primary|gmail|qq)\b['"]?[ \t]*:[ \t]*['"]([A-Za-z0-9+/]+={0,2})['"]""")
 
 
-def contact_pattern():
-    """Check only the three contacts already hidden by the page."""
-    source = (ROOT / "contact.js").read_text(encoding="utf-8")
-    entries = re.findall(r"""^\s*['"]?(primary|gmail|qq)['"]?\s*:\s*['"]([^'"]+)['"]""", source, re.M)
+def configured_contacts(source):
+    definition = CONTACTS.search(source)
+    if not definition:
+        raise ValueError("missing contacts")
+    entries = ENTRY.findall(definition[1])
     values = {key: b64decode(data, validate=True).decode("ascii") for key, data in entries}
-    emails = "|".join(re.escape(values[key]) for key in ("primary", "gmail"))
-    qq = re.escape(values["qq"])
-    return re.compile(
-        rf"(?<![\w.%+-])(?:{emails})(?![\w-]|\.\w)|(?<!\d){qq}(?!\d)",
-        re.ASCII | re.I,
-    )
+    if (len(entries) != 3 or len(values) != 3 or not values["qq"].isdigit()
+            or any("@" not in values[key] for key in ("primary", "gmail"))):
+        raise ValueError("invalid contacts")
+    return values
+
+
+def contact_pattern(root=ROOT):
+    # A different contact.js in a package must not mask leaks of the source values.
+    contacts = []
+    for directory in {ROOT, root}:
+        path = directory / "contact.js"
+        if path.is_symlink():
+            raise ValueError("unexpected symlink")
+        contacts.append(configured_contacts(path.read_text(encoding="utf-8")))
+    emails = "|".join({re.escape(row[key]) for row in contacts for key in ("primary", "gmail")})
+    qq = "|".join({re.escape(row["qq"]) for row in contacts})
+    return re.compile(rf"(?P<email>{emails})|(?P<qq>(?<!\d)(?:{qq})(?!\d))", re.ASCII | re.I)
+
+
+def scan_contacts(name, data, protected):
+    if data.startswith((b"\xff\xfe\0\0", b"\0\0\xfe\xff")):
+        text = data.decode("utf-32")
+    elif data.startswith((b"\xff\xfe", b"\xfe\xff")):
+        text = data.decode("utf-16")
+    else:
+        try:
+            text = data.decode("utf-8-sig")
+        except UnicodeDecodeError:
+            if b"\0" in data:
+                return []  # Binary asset. Do not rely on the file extension.
+            text = data.decode("utf-8", errors="replace")
+    if name == "contact.js":
+        # Exempt only the encoded fields, preserving line numbers and comments.
+        text = CONTACTS.sub(lambda match: ENTRY.sub("", match[0]), text, count=1)
+    errors = []
+    for number, line in enumerate(text.splitlines(), 1):
+        rules = {match.lastgroup for match in protected.finditer(unquote(unescape(line)))}
+        errors.extend(f"{name}:{number}: plaintext-{rule}" for rule in sorted(rules))
+    return errors
+
+
+def check_public_files(root, *, packaged):
+    try:
+        tracked = subprocess.check_output(
+            ["git", "ls-files", "-z"], cwd=ROOT, stderr=subprocess.PIPE,
+        ).decode("utf-8").split("\0")
+    except (OSError, subprocess.CalledProcessError, UnicodeError):
+        return [".git:0: tracked-files-unavailable"]
+    if any(Path(name).name.casefold() == PRIVATE_FILE.casefold() for name in tracked):
+        return [f"{PRIVATE_FILE}:0: private-file-tracked"]
+    if packaged:
+        if not root.is_dir():
+            return [".:0: missing-site-directory"]
+        paths = sorted(root.rglob("*"))
+    else:
+        paths = [root / name for name in tracked if name]
+    try:
+        protected = contact_pattern(root)
+    except (KeyError, ValueError, OSError):
+        return ["contact.js:0: invalid-contact-definition"]
+    errors = []
+    found = set()
+    for path in paths:
+        name = path.relative_to(root).as_posix()
+        if path.name.casefold() == PRIVATE_FILE.casefold():
+            errors.append(f"{PRIVATE_FILE}:0: private-file-packaged")
+            continue
+        if protected.search(unquote(unescape(name))):
+            errors.append("[redacted]:0: plaintext-filename")
+            continue
+        if path.is_symlink():
+            errors.append(f"{name}:0: unexpected-symlink")
+            continue
+        if packaged and path.is_dir():
+            continue
+        try:
+            data = path.read_bytes()
+            errors.extend(scan_contacts(name, data, protected))
+            if name in REQUIRED and data:
+                found.add(name)
+        except (OSError, UnicodeError):
+            errors.append(f"{name}:0: unreadable-file")
+    errors.extend(f"{name}:0: missing-or-empty" for name in sorted(REQUIRED - found))
+    return errors
 
 
 class Page(HTMLParser):
-    def __init__(self, filename="index.html", *, home_ids=()):
+    def __init__(self, filename="index.html", *, home_ids=(), root=ROOT):
         super().__init__()
+        self.root = root
         self.filename = filename
         self.home_ids = home_ids
         self.stack, self.refs, self.errors = [], [], []
@@ -63,7 +152,7 @@ class Page(HTMLParser):
             return
         path = Path(unquote(url.path))
         # Check spelling on case-insensitive machines too. Pages runs on Linux.
-        current = ROOT
+        current = self.root
         for part in path.parts:
             if part == ".." or not current.is_dir() or part not in {p.name for p in current.iterdir()}:
                 self.errors.append(f"{source}: missing or mis-cased path {path}")
@@ -71,7 +160,7 @@ class Page(HTMLParser):
             current /= part
         if url.path and not current.is_file():
             self.errors.append(f"{source}: expected a file at {path}")
-        if url.fragment and current in (ROOT, ROOT / "index.html"):
+        if url.fragment and current in (self.root, self.root / "index.html"):
             self.refs.append((source, unquote(url.fragment)))
 
     def handle_starttag(self, tag, attrs):
@@ -115,17 +204,6 @@ class Page(HTMLParser):
             self.stack.pop()
 
     def check(self, html):
-        # Stop before any path or link diagnostics could print a private value.
-        try:
-            protected = contact_pattern()
-        except (KeyError, ValueError, OSError):
-            self.errors.append("contact.js: cannot read the three configured contacts")
-            return
-        for number, line in enumerate(html.splitlines(), 1):
-            if protected.search(unquote(unescape(line))):
-                self.errors.append(f"{self.filename}:{number}: configured contact exposed")
-        if self.errors:
-            return
         self.feed(html)
         self.close()
         for tag in ("html", "head", "title", "body", "h1"):
@@ -141,7 +219,7 @@ class Page(HTMLParser):
             return
         if self.canonical and self.share_image.startswith(self.canonical):
             self.resource(self.share_image.removeprefix(self.canonical), "og:image")
-        for css in ROOT.glob("*.css"):
+        for css in self.root.glob("*.css"):
             self.check_css(css.read_text(encoding="utf-8"), css.name)
 
     def check_css(self, text, source):
@@ -149,16 +227,16 @@ class Page(HTMLParser):
             self.resource(value.strip(), source)
 
 
-def check_support_files(page):
-    not_found = ROOT / "404.html"
+def check_support_files(page, root):
+    not_found = root / "404.html"
     if not_found.is_file():
-        error_page = Page(not_found.name, home_ids=page.ids)
+        error_page = Page(not_found.name, home_ids=page.ids, root=root)
         error_page.check(not_found.read_text(encoding="utf-8"))
         page.errors.extend(error_page.errors)
     else:
         page.errors.append("404.html: missing file")
 
-    robots = ROOT / "robots.txt"
+    robots = root / "robots.txt"
     if not robots.is_file():
         page.errors.append("robots.txt: missing file")
     elif SITEMAP not in robots.read_text(encoding="utf-8").splitlines():
@@ -255,10 +333,18 @@ class LinkChecker:
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--links", action="store_true", help="also check external HTTPS links")
+    parser.add_argument("--dir", type=Path, help="check all files in a packaged site directory")
     args = parser.parse_args()
-    page = Page()
-    page.check((ROOT / "index.html").read_text(encoding="utf-8"))
-    check_support_files(page)
+    root = args.dir.resolve() if args.dir else ROOT
+    # Never emit HTML, path or link diagnostics before the privacy check passes.
+    errors = check_public_files(root, packaged=args.dir is not None)
+    if errors:
+        for error in errors:
+            print(error)
+        return 1
+    page = Page(root=root)
+    page.check((root / "index.html").read_text(encoding="utf-8"))
+    check_support_files(page, root)
     if args.links and not page.errors:
         checker = LinkChecker()
         totals = Counter()

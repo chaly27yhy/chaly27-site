@@ -4,6 +4,7 @@ function prepareImage(dialog, trigger) {
   const frame = dialog.querySelector(".preview-frame");
   const surface = frame.querySelector(".preview-image");
   const image = surface.querySelector("img");
+  const close = dialog.querySelector("[data-close]");
   const controls = document.getElementById("preview-actions").content.cloneNode(true);
   const status = controls.querySelector(".preview-status");
   const retry = status.querySelector("button");
@@ -24,6 +25,13 @@ function prepareImage(dialog, trigger) {
   let lastTap;
   let ignoreClick = false;
 
+  // Disabling or hiding a focused button would leave focus on the document.
+  function moveFocusFrom(button) {
+    if (document.activeElement === button) {
+      (button === surface || surface.disabled ? close : surface).focus();
+    }
+  }
+
   function render() {
     const limit = (value, size) => {
       const bound = size * (scale - 1) / 2;
@@ -37,8 +45,15 @@ function prepareImage(dialog, trigger) {
     const percent = Math.round(scale * 100) + "%";
     if (fit.textContent !== percent) fit.textContent = percent;
     fit.setAttribute("aria-label", "还原大小，当前缩放 " + percent);
-    fit.disabled = less.disabled = surface.disabled || scale === 1;
-    more.disabled = surface.disabled || scale === maxScale;
+    const atMin = surface.disabled || scale === 1;
+    const atMax = surface.disabled || scale === maxScale;
+    if (atMin) {
+      moveFocusFrom(less);
+      moveFocusFrom(fit);
+    }
+    if (atMax) moveFocusFrom(more);
+    fit.disabled = less.disabled = atMin;
+    more.disabled = atMax;
   }
 
   function reset() {
@@ -133,9 +148,12 @@ function prepareImage(dialog, trigger) {
 
   function imageState() {
     const ready = image.complete && image.naturalWidth > 0;
+    const hideRetry = !image.complete || ready;
+    if (!ready) moveFocusFrom(surface);
     surface.disabled = !ready;
+    if (hideRetry) moveFocusFrom(retry);
     status.hidden = ready;
-    retry.hidden = !image.complete || ready;
+    retry.hidden = hideRetry;
     status.querySelector("span").textContent = ready ? "" :
       image.complete ? "图片没加载出来" : "正在加载图片…";
     render();
@@ -156,9 +174,12 @@ function prepareImage(dialog, trigger) {
   };
 }
 
-for (const trigger of document.querySelectorAll("[data-dialog]")) {
+document.querySelectorAll("[data-dialog]").forEach(trigger => {
   const dialog = document.getElementById(trigger.dataset.dialog);
-  if (typeof dialog?.showModal !== "function") continue;
+  if (typeof dialog?.showModal !== "function") return;
+  function isPlainClick(event) {
+    return event.button === 0 && !event.defaultPrevented && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey;
+  }
   trigger.setAttribute("aria-haspopup", "dialog");
   const openImage = prepareImage(dialog, trigger);
   let backdropPressed = false;
@@ -231,4 +252,4 @@ for (const trigger of document.querySelectorAll("[data-dialog]")) {
     if (backdropPressed && isBackdrop(event)) dismissPreview();
     backdropPressed = false;
   });
-}
+});

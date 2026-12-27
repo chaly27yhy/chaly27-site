@@ -6,12 +6,13 @@ const { chromium } = require("playwright-core");
 const { checkImageControls, checkImageRetry } = require("./preview-tests.cjs");
 
 const home = "https://local.test/chaly27-site/";
+const siteRoot = process.env.SITE_ROOT || resolve(__dirname, "..");
 const edge = "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe";
 const executablePath = process.env.BROWSER_PATH || (existsSync(edge) ? edge : undefined);
 
 // Keep real values out of browser errors, assertion diffs, and CI artifacts.
 const fixtures = { primary: "first@example.invalid", gmail: "second@example.invalid", qq: "00000000" };
-const contactSource = readFileSync(resolve(__dirname, "../contact.js"), "utf8");
+const contactSource = readFileSync(resolve(siteRoot, "contact.js"), "utf8");
 const contactScript = contactSource.replace(/const contacts = \{[^}]*\};/, () => {
   const encoded = Object.fromEntries(Object.entries(fixtures).map(([key, value]) =>
     [key, Buffer.from(value).toString("base64")]));
@@ -19,17 +20,17 @@ const contactScript = contactSource.replace(/const contacts = \{[^}]*\};/, () =>
 });
 assert(contactScript !== contactSource, "Could not substitute contact test fixtures");
 
-// Serve the checkout under the same subpath as Pages, without live network access.
+// Serve the selected site under the same subpath as Pages, without live network access.
 async function serveLocal(route) {
   const url = route.request().url();
   if (!url.startsWith(home)) return route.abort();
   const file = new URL(url).pathname.slice(new URL(home).pathname.length) || "index.html";
   if (file === "nested/missing") {
-    return route.fulfill({ status: 404, path: resolve(__dirname, "../404.html") });
+    return route.fulfill({ status: 404, path: resolve(siteRoot, "404.html") });
   }
   if (file === "contact.js") return route.fulfill({ contentType: "text/javascript", body: contactScript });
   if (!/^[\w/-]+\.(html|js|css|webp|png|jpe?g|avif|ico|xml)$/i.test(file)) return route.abort();
-  await route.fulfill({ path: resolve(__dirname, "..", file) });
+  await route.fulfill({ path: resolve(siteRoot, file) });
 }
 
 async function assertContactsHidden(page) {
@@ -316,6 +317,12 @@ async function automaticReplies(browser, touch) {
     return btn.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
   })), "Leave contact controls reachable");
   if (touch) {
+    // Exercise the overlapping layout before contact.js has created its buttons.
+    await page.locator(".contact-list").evaluate(list => {
+      list.querySelectorAll("button").forEach(button => button.remove());
+      list.style.cssText = "position:fixed; inset:0";
+      positionReply();
+    });
     await page.goto(home + "?menu");
     const menu = page.locator(".menu-toggle");
     await menu.tap();
@@ -653,12 +660,49 @@ async function themes(browser) {
   await page.locator(".demo-step").click();
   assert.equal(await page.locator(".demo-keys .is-active").textContent(), "A");
   await checkLayout(page);
+  await page.goto(home + "404.html");
+  await checkNotFoundTheme(page, "light");
   await page.close();
   assert.deepEqual(errors, []);
   console.log("Light default, theme persistence, dark accessibility and restricted browser settings OK");
 }
 
+async function pendingAudio(browser) {
+  const page = await browser.newPage();
+  await page.route("**/*", serveLocal);
+  await page.addInitScript(() => {
+    window.resumeCalls = 0;
+    window.AudioContext = class {
+      state = "suspended";
+      resume() {
+        window.resumeCalls++;
+        return new Promise((resolve, reject) => {
+          window.finishResume = ok => {
+            if (!ok) return reject(new Error("Resume blocked"));
+            this.state = "running";
+            resolve();
+          };
+        });
+      }
+    };
+  });
+  await page.goto(home);
+  const sound = page.locator(".demo-sound");
+  const burst = (clicks, ok) => sound.evaluate(async (button, { clicks, ok }) => {
+    for (let i = 0; i < clicks; i++) button.click();
+    window.finishResume(ok);
+    await Promise.resolve();
+    return [window.resumeCalls, button.hidden, button.getAttribute("aria-pressed"), button.querySelector("span").textContent];
+  }, { clicks, ok });
+  assert.deepEqual(await burst(2, false), [1, false, "false", "静音"]);
+  assert.deepEqual(await burst(2, true), [2, false, "false", "静音"]);
+  await page.reload();
+  assert.deepEqual(await burst(3, true), [1, false, "true", "发声"]);
+  await page.close();
+}
+
 async function musicDemo(browser) {
+  await pendingAudio(browser);
   const errors = [];
   for (const [width, height] of [[390,844], [1366,768]]) {
     const mobile = width === 390;
@@ -881,6 +925,16 @@ async function largeText(browser) {
   console.log("Large text OK");
 }
 
+async function checkNotFoundTheme(page, theme) {
+  const dark = theme === "dark";
+  assert.deepEqual(await page.evaluate(() => {
+    const style = getComputedStyle(document.documentElement);
+    const meta = [...document.querySelectorAll('meta[name="theme-color"]')]
+      .find(tag => !tag.media || matchMedia(tag.media).matches);
+    return [style.colorScheme, style.backgroundColor, meta?.content];
+  }), [theme, dark ? "rgb(14, 20, 34)" : "rgb(252, 249, 247)", dark ? "#0e1422" : "#fbf8f6"]);
+}
+
 async function notFoundPage(browser) {
   const errors = [];
   for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }, { width: 1366, height: 768 }]) {
@@ -894,12 +948,16 @@ async function notFoundPage(browser) {
         errors.push(response.status() + " " + response.url());
       }
     });
-    for (const [path, status] of [["404.html", 200], ["nested/missing", 404]]) {
+    for (const [path, status, theme] of [["404.html", 200, "light"], ["nested/missing", 404, "dark"]]) {
+      // Explicit choices and the site's light default override the system scheme.
+      if (theme === "dark") await page.evaluate(() => localStorage.setItem("chaly27-theme", "dark"));
+      await page.emulateMedia({ colorScheme: theme === "light" ? "dark" : "light" });
       const response = await page.goto(home + path);
       assert.equal(response.status(), status);
       assert.equal(page.url(), home + path);
       assert.equal(await page.locator('meta[name="robots"]').getAttribute("content"), "noindex");
-      assert.equal(await page.locator('script, link[rel="stylesheet"]').count(), 0);
+      assert.equal(await page.locator('script[src], link[rel="stylesheet"]').count(), 0);
+      await checkNotFoundTheme(page, theme);
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
         "404 page overflow at width " + viewport.width);
       assert(await page.locator("main img").evaluate(img => img.complete && img.naturalWidth > 0));
@@ -918,10 +976,21 @@ async function notFoundPage(browser) {
       assert.deepEqual(icons, [home + "assets/web/avatar.webp", home + "assets/web/apple-touch-icon.png"]);
       await checkAccessibility(page);
     }
+    await page.evaluate(() => localStorage.setItem("chaly27-theme", "light"));
+    await page.emulateMedia({ colorScheme: "dark" });
+    await page.reload();
+    await checkNotFoundTheme(page, "light");
     await page.close();
   }
+  const plain = await browser.newPage({ javaScriptEnabled: false, colorScheme: "dark" });
+  await plain.route("**/*", serveLocal);
+  await plain.goto(home + "nested/missing");
+  await checkNotFoundTheme(plain, "dark");
+  await plain.emulateMedia({ colorScheme: "light" });
+  await checkNotFoundTheme(plain, "light");
+  await plain.close();
   assert.deepEqual(errors, []);
-  console.log("404 page, nested paths, icons and accessibility OK");
+  console.log("404 page, saved and no-script themes, nested paths, icons and accessibility OK");
 }
 
 async function main() {
@@ -990,13 +1059,17 @@ async function main() {
     const retryPage = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
     retryPage.setDefaultTimeout(6000);
     await retryPage.route("**/*", serveLocal);
+    // A failed site.js load must not break either dialog.
+    await retryPage.route(home + "site.js?*", route => route.abort());
     await retryPage.goto(home);
+    assert.equal(await retryPage.evaluate(() => typeof window.isPlainClick), "undefined");
     await checkImageRetry(retryPage, home, serveLocal);
+    console.log("Preview ratios, zoom limits, keyboard focus and standalone image retry OK");
     await retryPage.close();
     await notFoundPage(browser);
     assert.deepEqual(errors, []);
     const plain = await browser.newPage({ javaScriptEnabled: false });
-    await plain.goto(pathToFileURL(resolve(__dirname, "../index.html")).href);
+    await plain.goto(pathToFileURL(resolve(siteRoot, "index.html")).href);
     assert.equal(await plain.locator("#anime-posters li[hidden], a[href^='mailto:']").count(), 0);
     assert(await plain.locator(".contact-list").isHidden());
     assert(await plain.locator(".contact-social a").first().isVisible());

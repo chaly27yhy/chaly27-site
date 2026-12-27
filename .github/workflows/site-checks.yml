@@ -27,25 +27,36 @@ jobs:
           node-version: 24
       - run: npm ci --ignore-scripts
       - run: npx --no-install playwright-core install --with-deps --only-shell chromium
-      - run: npm test
+      - run: npm run check
+      - name: Package the site
+        id: package
+        shell: bash
+        run: |
+          mkdir _site
+          git ls-files -z -- index.html 404.html robots.txt sitemap.xml ':(top,glob)*.css' site.js contact.js assets \
+            ':(exclude)assets/music/counting-stars.webp' ':(exclude)assets/music/guitar.webp' \
+            ':(exclude)assets/music/piano.webp' ':(exclude)assets/showcase/kotori.webp' \
+            ':(exclude)assets/showcase/yoshino.webp' |
+            tar -cf - --null -T - | tar -xf - -C _site
+          echo "index_sha=$(sha256sum _site/index.html | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
+      - run: python3 scripts/check_site.py --dir _site
+      - name: Test the packaged site in Chromium
+        run: node scripts/browser.cjs
+        env:
+          SITE_ROOT: _site
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
         with:
           name: site-screenshots
           path: |
             test-results/home-390.png
             test-results/home-1366.png
+            test-results/home-dark-*.png
             test-results/contact-390.png
             test-results/contact-1366.png
-          if-no-files-found: ignore
+            test-results/music-demo-*.png
+          if-no-files-found: error
           retention-days: 7
-      - name: Package the tested site
-        id: package
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        run: |
-          mkdir _site
-          git archive HEAD index.html 404.html robots.txt sitemap.xml '*.css' site.js contact.js assets | tar -x -C _site
-          rm -f _site/assets/music/counting-stars.webp _site/assets/music/guitar.webp _site/assets/music/piano.webp _site/assets/showcase/kotori.webp _site/assets/showcase/yoshino.webp
-          echo "index_sha=$(sha256sum _site/index.html | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         with:
@@ -74,20 +85,29 @@ jobs:
       - name: Deploy GitHub Pages
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
-      - name: Verify the live homepage
+      - name: Verify the live homepage and assets
         env:
           PAGE_URL: ${{ steps.deployment.outputs.page_url }}
           INDEX_SHA: ${{ needs.site.outputs.index_sha }}
         run: |
+          probe="$RUNNER_TEMP/site-probe"
+          fetch_file() {
+            local status
+            status=$(curl --fail --silent --show-error --max-time 10 -o "$probe" \
+              --write-out '%{http_code}' "${PAGE_URL%/}/$1?check=${GITHUB_SHA}") &&
+              [[ "$status" == 200 && -s "$probe" ]]
+          }
           for attempt in {1..10}; do
-            if curl --fail --silent --show-error --max-time 15 -o "$RUNNER_TEMP/home.html" "${PAGE_URL}?check=${GITHUB_SHA}" &&
-               echo "$INDEX_SHA  $RUNNER_TEMP/home.html" | sha256sum --check --status; then
-              echo "Published homepage matches the tested commit."
+            if fetch_file "" &&
+               echo "$INDEX_SHA  $probe" | sha256sum --check --status &&
+               fetch_file site.css && fetch_file site.js &&
+               fetch_file contact.js && fetch_file assets/preview.js; then
+              echo "Published homepage matches the tested commit and all four assets returned HTTP 200 with content."
               exit 0
             fi
             sleep 6
           done
-          echo "::error::Published homepage could not be verified"
+          echo "::error::Published homepage or assets could not be verified"
           exit 1
 
   external-links:

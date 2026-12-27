@@ -1,13 +1,48 @@
-"""Offline regression tests for scripts/check_site.py --links."""
+"""Offline regression tests for the site and link checks."""
 
 import gzip
 import unittest
+from base64 import b64encode
 from io import StringIO
 from unittest.mock import MagicMock, patch
 
 import check_site
 
 URL = "https://www.bilibili.com/video/example/"
+
+
+class PrivacyTests(unittest.TestCase):
+    def setUp(self):
+        self.email = "fixture@example.invalid"
+        self.qq = "0" * 10
+        values = {"primary": self.email, "gmail": "second@example.invalid", "qq": self.qq}
+        fields = [f"  {key}: '{b64encode(value.encode()).decode()}'" for key, value in values.items()]
+        self.source = "const contacts = {\n" + ",\n".join(fields) + "\n};\n"
+        with patch("check_site.Path.read_text", return_value=self.source):
+            self.protected = check_site.contact_pattern()
+
+    def test_contact_script_comments_and_other_code_are_scanned(self):
+        script = self.source.replace(",\n", ", // " + self.qq + "\n", 1)
+        script += "const other = '" + self.email + "';"
+        self.assertEqual(check_site.scan_contacts("contact.js", script.encode(), self.protected), [
+            "contact.js:2: plaintext-qq", "contact.js:6: plaintext-email",
+        ])
+
+    def test_text_without_extension_and_encoded_values_report_only_rules(self):
+        text = "header\n" + self.email.upper().replace("@", "%40") + "\n" + self.qq + " second&#64;example.invalid"
+        for encoding in ("utf-8", "utf-16", "utf-32"):
+            with self.subTest(encoding=encoding):
+                self.assertEqual(check_site.scan_contacts("notes", text.encode(encoding), self.protected), [
+                    "notes:2: plaintext-email", "notes:3: plaintext-email", "notes:3: plaintext-qq",
+                ])
+
+    def test_private_file_is_rejected_without_reading_it(self):
+        name = check_site.PRIVATE_FILE
+        with (patch("check_site.subprocess.check_output", return_value=(name + "\0").encode()),
+              patch("check_site.Path.read_bytes") as read):
+            self.assertEqual(check_site.check_public_files(check_site.ROOT, packaged=False),
+                             [f"{name}:0: private-file-tracked"])
+            read.assert_not_called()
 
 
 def response(status=200, title="示例视频", location=None):

@@ -7,7 +7,6 @@
 }
 
 .ch-section-heading,
-.ch-footer-inner,
 .ch-social,
 .ch-signature {
   display: flex;
@@ -401,7 +400,6 @@
 .ch-note-dest { margin-top: auto; color: var(--story-wine); font-size: .875rem; text-decoration: underline; text-decoration-color: #c9a0af; text-underline-offset: .25em; }
 .ch-note:is(:hover, :focus-visible) .ch-note-dest { text-decoration-color: currentColor; }
 .ch-footer { color: #554959; background: #f4ecef; border-top: 1px solid #e3d9dd; }
-.ch-footer-inner { justify-content: space-between; gap: 1rem; padding-block: 1.5rem; }
 .ch-signature { gap: .65rem; font-family: "Songti SC", SimSun, Georgia, serif; font-weight: 650; }
 .ch-signature img { border-radius: 50%; border: 1px solid #d9cbd0; }
 .ch-social { flex-wrap: wrap; gap: .3rem 1.1rem; }
@@ -433,7 +431,6 @@ html[data-theme="dark"] .ch-footer { color: var(--ink-soft); border-color: var(-
 @media (max-width: 40rem) {
   .ch-notes { grid-template-columns: 1fr; }
   .ch-section-heading { margin-bottom: 1.1rem; }
-  .ch-footer-inner { flex-wrap: wrap; }
 }
 @media (max-width: 36.25em) {
   .ch-tool-card { padding: .85rem .95rem; gap: .75rem; }

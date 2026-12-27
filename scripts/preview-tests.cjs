@@ -5,6 +5,13 @@ async function checkImageControls(page, id, trigger) {
   const surface = dialog.locator(".preview-image");
   const image = surface.locator("img");
   await surface.waitFor();
+  const { rendered, natural, fit } = await image.evaluate(img => {
+    const { width, height } = img.getBoundingClientRect();
+    return { rendered: width / height, natural: img.naturalWidth / img.naturalHeight,
+      fit: getComputedStyle(img).objectFit };
+  });
+  assert(Math.abs(rendered / natural - 1) < .005, id + " image aspect ratio: " + rendered + " vs " + natural);
+  assert.equal(fit, "contain");
   const state = () => image.evaluate(img => {
     const transform = new DOMMatrix(getComputedStyle(img).transform);
     return [transform.a, Math.round(transform.e), Math.round(transform.f)];
@@ -54,14 +61,35 @@ async function checkImageControls(page, id, trigger) {
     assert.deepEqual(await state(), [1, 0, 0]);
   }
   await surface.press("0");
-  await dialog.locator('[data-zoom="in"]').click();
+  const more = dialog.locator('[data-zoom="in"]');
+  const less = dialog.locator('[data-zoom="out"]');
+  const reset = dialog.locator('[data-zoom="reset"]');
+  await more.click();
   assert.equal((await state())[0], 1.5);
-  await dialog.locator('[data-zoom="out"]').click();
+  await less.click();
   assert.deepEqual(await state(), [1, 0, 0]);
+  await more.click();
+  await reset.click();
+  assert.deepEqual(await state(), [1, 0, 0]);
+
+  const focused = button => button.evaluate(el => document.activeElement === el && !el.disabled);
+  await more.press("Enter");
+  assert.equal((await state())[0], 1.5);
+  assert(await focused(more), "Keep focus while the zoom button is usable");
+  await less.press("Enter");
+  assert.deepEqual(await state(), [1, 0, 0]);
+  assert(await less.isDisabled() && await focused(surface), "Focus lost at 100%");
   await surface.press("Enter");
   await surface.press("ArrowRight");
   assert.deepEqual(await state(), [2, -40, 0]);
-  await dialog.locator('[data-zoom="reset"]').click();
+  await reset.press("Enter");
+  assert(await reset.isDisabled() && await focused(surface), "Focus lost on reset");
+  assert.deepEqual(await state(), [1, 0, 0]);
+  await more.focus();
+  for (let i = 0; i < 8; i++) await page.keyboard.press("Enter");
+  assert.equal((await state())[0], 5);
+  assert(await more.isDisabled() && await focused(surface), "Focus lost at maximum zoom");
+  await page.keyboard.press("0");
   assert.deepEqual(await state(), [1, 0, 0]);
   if (await page.evaluate(() => !!window.axe)) {
     const violations = await page.evaluate(async () => (await axe.run()).violations
@@ -97,9 +125,11 @@ async function checkImageRetry(page, home, serveLocal) {
     await retry.waitFor();
     assert(await dialog.locator(".preview-original").isVisible());
     offline = false;
-    await retry.click();
+    await retry.press("Enter");
     await dialog.locator(".preview-image").waitFor();
     assert(await dialog.locator(".preview-status").isHidden());
+    assert(await dialog.locator(":is(.preview-image, [data-close]):enabled:focus").isVisible(),
+      "Successful retry must leave focus on an available dialog control");
     assert(await dialog.locator('[data-zoom="in"]').isEnabled());
     await page.keyboard.press("Escape");
     await page.waitForFunction(() => !document.body.style.overflow);
